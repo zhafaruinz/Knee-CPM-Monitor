@@ -134,7 +134,7 @@ Detail dan bagian kontribusi (untuk dilengkapi tim) tersedia di [`docs/TEAM.md`]
 
 ## Demo Video
 
-- **Link Demo Video:** *(belum ditambahkan — isi tautan video demo setelah pengujian fisik selesai)*
+- **Link Demo Video (Sederhana):** [Tonton di Google Drive](https://drive.google.com/file/d/11BcHv3IuPfiNs0lKrfMQTgWTdfFQDDzZ/view?usp=drivesdk)
 
 ---
 
