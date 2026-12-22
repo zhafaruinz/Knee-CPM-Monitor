@@ -1,3 +1,4 @@
+
 #include <Wire.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
@@ -17,43 +18,36 @@
 #include "secrets.h"
 #include "emqx_ca.h"
 
-// ============================================
-// KNEE-CPM MONITOR — FIRMWARE ESP32 + MQTT TLS
-// Basis: pkeloroo.ino + Integrasi EMQX Cloud Serverless
-// Hardware: ESP32 DevKit V1 + AS5600 + OLED SSD1306 + 2 Button
-// ============================================
 
-// HARDWARE PINS (Jangan diubah kecuali wiring fisik berubah)
 #define SDA_PIN       21
 #define SCL_PIN       22
 #define BUTTON_ONOFF  18
 #define BUTTON_CAL    19
 
-// DRV8833 MOTOR DRIVER PINS (Referensi kode Aly)
+
 #define MOTOR_IN1     25
 #define MOTOR_IN2     26
 #define MOTOR_SLEEP   27
 
-// I2C ADDRESS & TIMEOUT
 #define AS5600_ADDR   0x36
 #define OLED_ADDR     0x3C
 #define I2C_CLOCK_HZ  400000
 #define I2C_TIMEOUT_MS 20
 
-// AS5600 REGISTER & STATUS BITS (Datasheet AS5600 Reg 0x0B)
+
 #define STATUS_REG            0x0B
 #define RAW_ANGLE_REG         0x0C
 #define AS5600_COUNTS_PER_REV 4096
-#define MAGNET_DETECTED_MASK  0x20  // Bit 5 (MD): Magnet terdeteksi
-#define MAGNET_TOO_WEAK_MASK  0x10  // Bit 4 (ML): AGC max gain overflow (terlalu lemah)
-#define MAGNET_TOO_STRONG_MASK 0x08 // Bit 3 (MH): AGC min gain overflow (terlalu kuat)
+#define MAGNET_DETECTED_MASK  0x20  
+#define MAGNET_TOO_WEAK_MASK  0x10  
+#define MAGNET_TOO_STRONG_MASK 0x08 
 
-// NVS / PREFERENCES ZERO REFERENCE
+
 const char *NVS_NAMESPACE      = "knee_cpm";
 const char *NVS_KEY_ZERO_VALID = "zero_valid";
 const char *NVS_KEY_ZERO_RAW   = "zero_raw";
 
-// OLED CONFIGURATION
+
 #define SCREEN_WIDTH  128
 #define SCREEN_HEIGHT 64
 
@@ -64,11 +58,7 @@ Adafruit_SSD1306 display(
   -1
 );
 
-// ============================================
-// PARAMETER SENSOR & BATAS OPERASIONAL (BELUM TERKALIBRASI FISIK)
-// ============================================
-// Ubah ANGLE_DIRECTION menjadi +1 atau -1 setelah uji engsel fisik
-// agar gerakan fleksi lutut (90° -> 180°) menaikkan pembacaan sudut.
+
 #define ANGLE_DIRECTION        1
 #define MIN_ANGLE              90.0f
 #define MAX_ANGLE              180.0f
@@ -89,9 +79,7 @@ Adafruit_SSD1306 display(
 #define SOFT_FLEX_MAX_STEP_DEG 90
 #define SOFT_FLEX_MAX_PAUSE_SEC 60
 
-// ============================================
-// EMQX CLOUD SERVERLESS & MQTT CONFIGURATION
-// ============================================
+
 const char *MQTT_BROKER_HOST = "y0a61260.ala.asia-southeast1.emqxsl.com";
 const uint16_t MQTT_BROKER_PORT = 8883;
 
@@ -100,35 +88,32 @@ const char *TOPIC_STATUS    = "knee-cpm/status";
 const char *TOPIC_COMMAND   = "knee-cpm/command";
 const char *TOPIC_ACK       = "knee-cpm/ack";
 
-// NTP Configuration (WIB / UTC+7 untuk validasi sertifikat TLS)
 const long GMT_OFFSET_SEC      = 7L * 3600L;
 const int  DAYLIGHT_OFFSET_SEC = 0;
 const time_t MIN_VALID_EPOCH   = 1700000000UL;
 
 // Non-blocking Timing & Buffers
-const unsigned long SENSOR_INTERVAL_MS         = 100;   // 10 Hz pembacaan AS5600
-const unsigned long TELEMETRY_INTERVAL_MS      = 250;   // 4 Hz publish ke broker
-const unsigned long OLED_INTERVAL_MS           = 200;   // 5 Hz refresh OLED
-const unsigned long STATUS_HYSTERESIS_MS       = 400;   // Redam jitter batas sudut
-const unsigned long WIFI_RECONNECT_INTERVAL_MS = 15000; // Jeda cooldown sebelum retry STA
-const unsigned long WIFI_CONNECT_TIMEOUT_MS    = 20000; // Timeout satu percobaan koneksi STA/DHCP
-const unsigned long NTP_RETRY_INTERVAL_MS      = 15000; // Sinkronisasi NTP non-blocking
-const unsigned long MQTT_BACKOFF_MIN_MS        = 3000;  // Backoff awal 3 detik
-const unsigned long MQTT_BACKOFF_MAX_MS        = 30000; // Backoff maksimal 30 detik
+const unsigned long SENSOR_INTERVAL_MS         = 100;   
+const unsigned long TELEMETRY_INTERVAL_MS      = 250;   
+const unsigned long OLED_INTERVAL_MS           = 200;   
+const unsigned long STATUS_HYSTERESIS_MS       = 400;   
+const unsigned long WIFI_RECONNECT_INTERVAL_MS = 15000; 
+const unsigned long WIFI_CONNECT_TIMEOUT_MS    = 20000; 
+const unsigned long NTP_RETRY_INTERVAL_MS      = 15000; 
+const unsigned long MQTT_BACKOFF_MIN_MS        = 3000;  
+const unsigned long MQTT_BACKOFF_MAX_MS        = 30000; 
 const uint16_t MQTT_BUFFER_SIZE                = 1024;
 const uint16_t MQTT_KEEPALIVE_SEC              = 30;
-const uint16_t MQTT_SOCKET_TIMEOUT_SEC         = 2;     // Batas tunggu read/CONNACK socket MQTT
+const uint16_t MQTT_SOCKET_TIMEOUT_SEC         = 2;     
 const uint8_t  TLS_HANDSHAKE_TIMEOUT_SEC       = 5;
 
-// Clients, Storage & Server
+
 WebServer server(80);
 Preferences preferences;
 WiFiClientSecure secureClient;
 PubSubClient mqttClient(secureClient);
 
-// ============================================
-// SYSTEM VARIABLES
-// ============================================
+
 bool oledAvailable    = false;
 bool monitoring       = false;
 bool magnetDetected   = false;
@@ -148,12 +133,12 @@ int  zeroRawRef         = 0;
 long accumulatedAngle = 0;
 float relativeAngle   = MIN_ANGLE;
 
-// Durasi & siklus aktual (tidak dikarang saat aktuator belum menghitung siklus fisik)
+
 unsigned long monitoringStartMs     = 0;
 unsigned long lastSessionDurationS  = 0;
 unsigned long actualCycles          = 0;
 
-// State kontrol posisi motor DRV8833
+
 enum MotorMotionState {
   MOTOR_IDLE = 0,
   MOTOR_MOVING_FORWARD,
@@ -171,7 +156,7 @@ unsigned long motorStartMs  = 0;
 uint8_t activeMotorSpeedPct = MOTOR_SPEED_DEFAULT;
 bool pwmAttached            = false;
 
-// State Mesin Terapi CPM Otomatis, Soft Flexing & Manual
+
 enum TherapyMode : uint8_t {
   THERAPY_MODE_NONE = 0,
   THERAPY_MODE_MANUAL,
@@ -302,7 +287,6 @@ uint16_t      softPauseSec            = 0;
 uint16_t      softCompletedSteps      = 0;
 uint16_t      softTotalSteps          = 0;
 
-// Sinkronisasi Dual-Core FreeRTOS (Core 1: Kontrol Motor/Sensor, Core 0: WiFi/NTP/MQTT TLS)
 QueueHandle_t cmdQueue         = nullptr;
 QueueHandle_t ackQueue         = nullptr;
 QueueHandle_t statusEventQueue = nullptr;
@@ -314,11 +298,10 @@ volatile bool netStaConnected  = false;
 volatile bool netNtpSynced     = false;
 volatile bool netMqttConnected = false;
 
-// Timer non-blocking
 unsigned long lastSensorMs    = 0;
 unsigned long lastOLEDMs      = 0;
 
-// WiFi & NTP state
+
 enum WifiStaConnState {
   WIFI_STA_STATE_IDLE = 0,
   WIFI_STA_STATE_CONNECTING,
@@ -343,14 +326,14 @@ volatile bool wifiEvtDisconnected         = false;
 volatile uint8_t wifiLastDisconnectReason = 0;
 unsigned long lastNtpAttemptMs            = 0;
 
-// MQTT state & backoff (diakses eksklusif dari Core 0 mqttNetworkTask + setupMqtt)
+
 char mqttClientId[40]       = {0};
 unsigned long mqttBackoffMs = MQTT_BACKOFF_MIN_MS;
 unsigned long lastMqttAttemptMs = 0;
 unsigned long lastCore0TelemetryMs = 0;
 bool wasMqttConnected       = false;
 
-// Pelacakan perubahan status untuk publish ke knee-cpm/status (Core 0)
+
 bool statusSnapshotValid    = false;
 bool lastPubSensorOk        = false;
 bool lastPubMagnetOk        = false;
@@ -364,9 +347,7 @@ uint16_t      lastPubCycles        = 0;
 String lastPubDeviceStatus  = "";
 unsigned long lastStatusPubMs = 0;
 
-// ============================================
-// BUTTON CONFIGURATION
-// ============================================
+
 struct Button {
   byte pin;
   bool lastReading;
@@ -379,14 +360,12 @@ Button btnCal   = {BUTTON_CAL, HIGH, HIGH, 0};
 
 const unsigned long debounceDelay = 50;
 
-// Forward declarations
+
 void enqueueStatusNotify(const char *message);
 void enqueueMqttAck(const char *commandName, const char *ackStatus, const char *message);
 void onMqttMessage(char *topic, byte *payload, unsigned int length);
 
-// ============================================
-// UTILITAS KREDENSIAL & STATUS
-// ============================================
+
 bool isConfiguredText(const char *val) {
   return val != nullptr && val[0] != '\0' && strncmp(val, "ISI_", 4) != 0;
 }
@@ -588,9 +567,6 @@ void buildUniqueClientId() {
   );
 }
 
-// ============================================
-// AS5600 SENSOR & ZERO REFERENCE (NVS)
-// ============================================
 bool readAS5600(byte reg, byte count, int &value) {
   Wire.beginTransmission(AS5600_ADDR);
   Wire.write(reg);
@@ -627,9 +603,7 @@ void updateMagnetStatusFlags(int statusReg) {
   magnetDetected  = (statusReg & MAGNET_DETECTED_MASK) != 0;
   magnetTooWeak   = (statusReg & MAGNET_TOO_WEAK_MASK) != 0;
   magnetTooStrong = (statusReg & MAGNET_TOO_STRONG_MASK) != 0;
-  // Kondisi magnet ideal: MD=1, ML=0, MH=0. Namun secara operasional (seperti full_code.ino),
-  // bila MD=1, MH=0, dan RAW_ANGLE terbaca valid via I2C, ML=1 dicatat sebagai kualitas lemah
-  // (peringatan non-fatal) agar pembacaan/kalibrasi/kontrol tidak tertolak sepihak.
+
   magnetHealthy   = magnetDetected && !magnetTooWeak && !magnetTooStrong;
 }
 
@@ -746,8 +720,7 @@ void updateSensorTask() {
   }
 
   updateMagnetStatusFlags(status);
-  // Pemeriksaan keselamatan tetap menolak bila MD=0 atau MH=1 (saturasi magnet).
-  // Bila MD=1 dan MH=0 (termasuk saat ML=1), lanjut membaca RAW_ANGLE terlebih dahulu.
+
   if (!isMagnetUsable()) {
     resetInvalidSensorState();
     logAs5600DiagOnChange(status, false);
@@ -788,9 +761,7 @@ void updateSensorTask() {
   logAs5600DiagOnChange(status, true);
 }
 
-// ============================================
-// BUTTON DEBOUNCE
-// ============================================
+
 bool buttonPressed(Button &btn) {
   bool reading = digitalRead(btn.pin);
 
@@ -813,10 +784,7 @@ bool buttonPressed(Button &btn) {
   return false;
 }
 
-// ============================================
-// MONITORING CONTROL & CALIBRATION ZERO
-// ============================================
-// Forward declarations motor safety stop
+
 void motorStop();
 void stopMotorWithReason(MotorMotionState nextState, const char *statusMsg, bool publishNow);
 
@@ -850,7 +818,7 @@ void setMonitoring(bool state) {
   monitoring = state;
 
   if (monitoring) {
-    // Pertahankan sudut relatif & zero reference (tidak boleh reset ke 90° saat ON)
+
     actualCycles         = 0;
     monitoringStartMs    = millis();
     lastSessionDurationS = 0;
@@ -865,7 +833,7 @@ void setMonitoring(bool state) {
     Serial.println("MONITORING ON");
     enqueueStatusNotify("Monitoring sensor AS5600 diaktifkan (siap terapi)");
   } else {
-    // Pastikan motor segera berhenti & sesi aktif/paused dibatalkan tanpa menghitung siklus tidak lengkap
+
     bool hadActiveSession = (therapyStatus == THERAPY_RUNNING || therapyStatus == THERAPY_PAUSED);
     if (motorTargetActive ||
         motorState == MOTOR_MOVING_FORWARD ||
@@ -892,7 +860,7 @@ void setMonitoring(bool state) {
 }
 
 bool calibrateAt90() {
-  // Hentikan motor & batalkan sesi aktif sebelum mengambil referensi kalibrasi baru
+
   stopMotorWithReason(MOTOR_IDLE, nullptr, false);
   targetAngleAssigned = false;
   if (therapyStatus == THERAPY_RUNNING || therapyStatus == THERAPY_PAUSED) {
@@ -957,9 +925,7 @@ bool calibrateAt90() {
   return true;
 }
 
-// ============================================
-// DRIVER MOTOR DC DRV8833 (PWM LEDC) & KONTROL POSISI CLOSED-LOOP
-// ============================================
+
 uint8_t getMotorPwmDuty() {
   uint8_t pct = activeMotorSpeedPct;
   if (pct < MOTOR_SPEED_MIN_PCT) pct = MOTOR_SPEED_MIN_PCT;
@@ -998,7 +964,7 @@ void motorStop() {
 }
 
 void initMotorDriverSafe() {
-  // Set level LOW terlebih dahulu sebelum pinMode OUTPUT untuk mencegah pulsa sesaat saat boot/reset
+
   digitalWrite(MOTOR_IN1, LOW);
   digitalWrite(MOTOR_IN2, LOW);
   digitalWrite(MOTOR_SLEEP, LOW);
@@ -1462,7 +1428,7 @@ void updateMotorControlTask() {
   }
 
   if (!motorTargetActive) {
-    // Jaga driver selalu dalam kondisi berhenti jika tidak ada target aktif
+ 
     motorStop();
     return;
   }
@@ -1477,7 +1443,7 @@ void updateMotorControlTask() {
     return;
   }
 
-  // 2. Safety guard: hentikan bila I2C gagal, magnet hilang (MD=0), terlalu kuat (MH=1), atau sudut invalid
+ 
   if (!isMagnetUsable() || !angleValid || !angleInitialized || !isfinite(relativeAngle)) {
     stopMotorWithReason(MOTOR_FAULT_STOP, "SAFETY STOP: Sensor/magnet AS5600 tidak aman (I2C/MD=0/MH=1), motor berhenti", true);
     if (therapyStatus == THERAPY_RUNNING) {
@@ -1487,7 +1453,6 @@ void updateMotorControlTask() {
     return;
   }
 
-  // 3. Safety guard: batas keselamatan software 89-181 deg
   if (isAngleOutOfBounds()) {
     stopMotorWithReason(MOTOR_FAULT_STOP, "SAFETY STOP: Sudut melewati batas keselamatan 89-181 deg", true);
     if (therapyStatus == THERAPY_RUNNING) {
@@ -1497,7 +1462,7 @@ void updateMotorControlTask() {
     return;
   }
 
-  // 4. Cek pencapaian target posisi aktif (toleransi +/- 1.0 deg)
+
   float err = targetAngleDeg - relativeAngle;
   if (fabsf(err) <= MOTOR_TOLERANCE_DEG) {
     if (therapyMode == THERAPY_MODE_CPM && therapyStatus == THERAPY_RUNNING) {
@@ -1554,7 +1519,7 @@ void updateMotorControlTask() {
     return;
   }
 
-  // 5. Safety guard: timeout maksimum 7000 ms per langkah gerak
+
   if (nowMs - motorStartMs >= MOTOR_TIMEOUT_MS) {
     stopMotorWithReason(MOTOR_TIMEOUT_STOP, "SAFETY STOP: Timeout gerak 7000 ms tercapai", true);
     if (therapyStatus == THERAPY_RUNNING) {
@@ -1564,7 +1529,7 @@ void updateMotorControlTask() {
     return;
   }
 
-  // 6. Kendalikan arah motor DRV8833 sesuai selisih target dan sudut aktual
+
   driveMotorTowardTarget(err);
 }
 
@@ -1676,9 +1641,7 @@ void executeTherapyCommand(const TherapyCommandMsg &cmd) {
   }
 }
 
-// ============================================
-// HTML PROFESSIONAL DASHBOARD (WEBSERVER LOKAL)
-// ============================================
+
 const char webpage[] PROGMEM = R"rawliteral(
 <!DOCTYPE html>
 <html lang="id">
@@ -2067,9 +2030,7 @@ canvas {
 
 <script>
 
-// =================================
-// VARIABLES
-// =================================
+
 
 let values = [];
 
@@ -2082,9 +2043,7 @@ const MAX_POINTS = 60;
 
 let connectionLost = false;
 
-// =================================
-// UPDATE DASHBOARD
-// =================================
+
 
 async function updateDashboard() {
 
@@ -2211,9 +2170,7 @@ async function toggleMonitoring() {
 
 }
 
-// =================================
-// CALIBRATION
-// =================================
+
 
 async function calibrateZero() {
 
@@ -2249,9 +2206,7 @@ async function calibrateZero() {
 
 }
 
-// =================================
-// REAL-TIME CHART
-// =================================
+
 
 function drawChart() {
 
@@ -2391,9 +2346,7 @@ function drawChart() {
 
 }
 
-// =================================
-// AUTO UPDATE
-// =================================
+
 
 setInterval(updateDashboard,300);
 
@@ -2407,9 +2360,7 @@ updateDashboard();
 </html>
 )rawliteral";
 
-// ============================================
-// SHARED DUAL-CORE SNAPSHOT & PARSER PERINTAH
-// ============================================
+
 void syncSharedSnapshot() {
   SharedDeviceSnapshot snap;
   memset(&snap, 0, sizeof(snap));
@@ -2703,9 +2654,7 @@ bool parseTherapyCommandJson(
   return false;
 }
 
-// ============================================
-// WEB SERVER ROUTES
-// ============================================
+
 void handleRoot() {
   server.sendHeader("Cache-Control", "no-store");
   server.send_P(200, "text/html; charset=UTF-8", webpage);
@@ -2843,9 +2792,7 @@ void setupWebServer() {
   Serial.println("WEB SERVER READY (port 80)");
 }
 
-// ============================================
-// WIFI (AP + STA) & NTP NON-BLOCKING
-// ============================================
+
 const char *getWifiDisconnectReasonStr(uint8_t reason) {
   switch (reason) {
     case 2:   return "AUTH_EXPIRE";
@@ -2894,8 +2841,7 @@ void onWiFiEvent(arduino_event_id_t event, arduino_event_info_t info) {
 
 void setupWiFi() {
   WiFi.mode(WIFI_AP_STA);
-  // Nonaktifkan auto-reconnect internal agar retry STA dikendalikan penuh secara
-  // deterministik oleh state machine & tidak bertabrakan saat STA masih CONNECTING.
+ 
   WiFi.setAutoReconnect(false);
   WiFi.onEvent(onWiFiEvent);
 
@@ -2941,7 +2887,7 @@ void handleWiFiTask() {
     return;
   }
 
-  // Cetak event koneksi WiFi di konteks main loop agar aman & tidak bertabrakan UART
+
   if (wifiEvtDisconnected) {
     wifiEvtDisconnected = false;
     uint8_t reason = wifiLastDisconnectReason;
@@ -2975,7 +2921,7 @@ void handleWiFiTask() {
 
   unsigned long nowMs = millis();
 
-  // Jangan panggil reconnect saat proses koneksi/DHCP masih berlangsung
+
   if (wifiStaState == WIFI_STA_STATE_CONNECTING ||
       wifiStaState == WIFI_STA_STATE_CONNECTED_WAIT_IP) {
     if (nowMs - lastWifiAttemptMs < WIFI_CONNECT_TIMEOUT_MS) {
@@ -2990,7 +2936,7 @@ void handleWiFiTask() {
     return;
   }
 
-  // Fallback jika status turun dari GOT_IP sebelum event disconnect diproses
+  
   if (wifiStaState == WIFI_STA_STATE_GOT_IP) {
     wifiStaState    = WIFI_STA_STATE_FAILED;
     wifiLastFailMs  = nowMs;
@@ -2998,7 +2944,6 @@ void handleWiFiTask() {
     return;
   }
 
-  // Retry hanya setelah state FAILED/IDLE dan melewati jeda cooldown
   if (nowMs - wifiLastFailMs >= WIFI_RECONNECT_INTERVAL_MS) {
     wifiStaState      = WIFI_STA_STATE_CONNECTING;
     lastWifiAttemptMs = nowMs;
@@ -3037,9 +2982,7 @@ void handleNtpTask() {
   }
 }
 
-// ============================================
-// MQTT PUBLISH & VALIDASI COMMAND/ACK (CORE 0)
-// ============================================
+
 bool publishJsonDocument(const char *topic, JsonDocument &doc, bool retained) {
   if (!mqttClient.connected()) {
     return false;
@@ -3118,8 +3061,7 @@ void publishMqttStatusFromSnapshot(const SharedDeviceSnapshot &snap, const char 
 }
 
 void publishMqttTelemetryFromSnapshot(const SharedDeviceSnapshot &snap) {
-  // Dual-core FreeRTOS memungkinkan telemetry 4 Hz tetap aktif selama motor bergerak,
-  // dan berhenti hanya bila I2C gagal, MD=0, MH=1, monitoring OFF, atau sudut invalid.
+
   if (!mqttClient.connected() ||
       !snap.monitoring ||
       !snap.magnetUsable ||
@@ -3129,7 +3071,7 @@ void publishMqttTelemetryFromSnapshot(const SharedDeviceSnapshot &snap) {
     return;
   }
 
-  // Kirim sudut relatif apa adanya tanpa clamp agar kesalahan arah/kalibrasi langsung terlihat di HMI.
+
   float txAngle = roundf(snap.relativeAngle * 10.0f) / 10.0f;
 
   JsonDocument doc;
@@ -3221,15 +3163,13 @@ void onMqttMessage(char *topic, byte *payload, unsigned int length) {
   }
 }
 
-// ============================================
-// KONFIGURASI & TUGAS JARINGAN DUAL-CORE (CORE 0)
-// ============================================
+
 void setupMqtt() {
   buildUniqueClientId();
 
   mqttCredsConfigured = isConfiguredText(EMQX_USERNAME) && isConfiguredText(EMQX_PASSWORD);
 
-  // Wajib: validasi TLS penuh memakai Root CA DigiCert Global Root G2 (TANPA setInsecure!)
+
   secureClient.setCACert(EMQX_ROOT_CA);
   secureClient.setHandshakeTimeout(TLS_HANDSHAKE_TIMEOUT_SEC);
   secureClient.setConnectionTimeout(MQTT_SOCKET_TIMEOUT_SEC * 1000UL);
@@ -3273,7 +3213,6 @@ void checkAndPublishStatusTransition(const SharedDeviceSnapshot &snap) {
     return;
   }
 
-  // Hysteresis kecil untuk perubahan status batas sudut agar tidak membanjiri broker
   if (!hardwareStateChanged && (millis() - lastStatusPubMs < STATUS_HYSTERESIS_MS)) {
     return;
   }
@@ -3386,7 +3325,6 @@ void handleMqttTaskCore0() {
   }
   lastMqttAttemptMs = millis();
 
-  // Last Will and Testament (LWT) retained ke knee-cpm/status
   const char *lwtPayload =
     "{\"device_status\":\"OFFLINE\",\"sensor_status\":\"OFFLINE\",\"magnet_status\":\"OFFLINE\",\"calibrated\":false,\"angle_valid\":false,\"monitoring\":false,\"motor_state\":\"OFFLINE\",\"therapy_status\":\"OFFLINE\",\"direction\":\"NONE\",\"completed_cycles\":0,\"target_cycles\":0,\"target_angle\":null,\"message\":\"Koneksi MQTT ESP32 terputus (LWT)\"}";
 
@@ -3437,7 +3375,7 @@ void handleMqttTaskCore0() {
     Serial.print(mqttBackoffMs / 1000UL);
     Serial.println(" dtk");
 
-    // Backoff bertahap non-blocking agar tidak membanjiri broker
+  
     unsigned long nextBackoff = mqttBackoffMs * 2UL;
     mqttBackoffMs = (nextBackoff > MQTT_BACKOFF_MAX_MS) ? MQTT_BACKOFF_MAX_MS : nextBackoff;
   }
@@ -3455,9 +3393,7 @@ void mqttNetworkTask(void *pvParameters) {
   }
 }
 
-// ============================================
-// OLED DISPLAY
-// ============================================
+
 void updateOLED() {
   if (!oledAvailable) {
     return;
@@ -3483,7 +3419,7 @@ void updateOLED() {
   }
   display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
 
-  // Baris Status Monitoring & Sensor / Siklus CPM
+
   display.setCursor(0, 13);
   if (therapyMode == THERAPY_MODE_CPM && (therapyStatus == THERAPY_RUNNING || therapyStatus == THERAPY_PAUSED || therapyStatus == THERAPY_COMPLETED)) {
     display.print(getTherapyStatusStr());
@@ -3497,12 +3433,11 @@ void updateOLED() {
     display.println(sensorConnected ? (magnetTooWeak && magnetDetected && !magnetTooStrong ? "SNS:WARN" : "SNS:OK") : "SNS:ERR");
   }
 
-  // Baris Status Magnet (AS5600 MD / ML / MH)
   display.setCursor(0, 22);
   display.print("MAG: ");
   display.println(getMagnetStatusStr());
 
-  // Area Utama: Sudut Aktual atau Peringatan Keselamatan (I2C / MD=0 / MH=1)
+
   if (!sensorConnected) {
     display.setCursor(0, 36);
     display.println("SENSOR: ERROR (I2C)");
@@ -3534,7 +3469,6 @@ void updateOLED() {
     }
   }
 
-  // Baris Footer Status Jaringan / MQTT
   display.setTextSize(1);
   display.setCursor(0, 56);
   if (!mqttCredsConfigured || !staConfigured) {
@@ -3550,11 +3484,9 @@ void updateOLED() {
   display.display();
 }
 
-// ============================================
-// SETUP (DUAL-CORE: CORE 1 KONTROL, CORE 0 MQTT/WIFI)
-// ============================================
+
 void setup() {
-  // Pastikan pin DRV8833 langsung berada di kondisi aman saat boot/reset
+
   initMotorDriverSafe();
 
   Serial.begin(115200);
@@ -3566,7 +3498,7 @@ void setup() {
   pinMode(BUTTON_ONOFF, INPUT_PULLUP);
   pinMode(BUTTON_CAL, INPUT_PULLUP);
 
-  // OLED (tetap non-fatal bila dilepas saat bench test agar fitur lain berjalan)
+
   oledAvailable = display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR);
   if (!oledAvailable) {
     Serial.println("OLED ERROR: SSD1306 tidak terdeteksi di 0x3C (lanjut tanpa OLED)");
@@ -3577,19 +3509,18 @@ void setup() {
   setupWebServer();
   setupMqtt();
 
-  // Inisialisasi antrean lintas-core dan snapshot awal sebelum Core 0 dimulai
+
   cmdQueue         = xQueueCreate(8, sizeof(TherapyCommandMsg));
   ackQueue         = xQueueCreate(8, sizeof(AckQueueMsg));
   statusEventQueue = xQueueCreate(8, sizeof(StatusNotifyMsg));
 
-  // Baca kondisi sensor awal sebelum loop dimulai
   updateSensorTask();
   lastSensorMs = millis();
   syncSharedSnapshot();
   updateOLED();
   lastOLEDMs = millis();
 
-  // Task WiFi/NTP/MQTT TLS berjalan eksklusif pada Core 0 agar loop Core 1 tidak pernah terblokir TLS I/O
+
   xTaskCreatePinnedToCore(
     mqttNetworkTask,
     "mqtt_net",
@@ -3601,16 +3532,14 @@ void setup() {
   );
 }
 
-// ============================================
-// MAIN LOOP - CORE 1 (NON-BLOCKING)
-// ============================================
+
 void loop() {
   unsigned long nowMs = millis();
 
-  // 1. WebServer lokal (AP & STA fallback)
+
   server.handleClient();
 
-  // 2. Pembacaan tombol fisik (prioritas respons lokal, selalu dapat menghentikan motor)
+ 
   if (buttonPressed(btnOnOff)) {
     setMonitoring(!monitoring);
   }
@@ -3618,13 +3547,12 @@ void loop() {
     calibrateAt90();
   }
 
-  // 3. Pembacaan AS5600 periodik ~10 Hz
+  
   if (nowMs - lastSensorMs >= SENSOR_INTERVAL_MS) {
     lastSensorMs = nowMs;
     updateSensorTask();
   }
 
-  // 4. Proses perintah terapi/motor yang datang dari Core 0 MQTT
   if (cmdQueue != nullptr) {
     TherapyCommandMsg incomingCmd;
     while (xQueueReceive(cmdQueue, &incomingCmd, 0) == pdTRUE) {
@@ -3632,13 +3560,13 @@ void loop() {
     }
   }
 
-  // 5. Evaluasi safety guard, siklus CPM otomatis, & kontrol PWM DRV8833
+  
   updateMotorControlTask();
 
-  // 6. Sinkronkan snapshot terbaru untuk telemetry/status Core 0
+  
   syncSharedSnapshot();
 
-  // 7. Pembaruan layar OLED ~5 Hz
+  
   if (nowMs - lastOLEDMs >= OLED_INTERVAL_MS) {
     lastOLEDMs = nowMs;
     updateOLED();
