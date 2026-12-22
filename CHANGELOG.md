@@ -5,6 +5,8 @@ Catatan perubahan penting proyek berdasarkan kondisi aktual repository. Format m
 ## Status Rilis — Proyek Selesai & Dipublikasikan ke GitHub
 
 ### Changed
+- **Export CSV diperluas menjadi `16` kolom** pada `js/app.js` (menambahkan `hw_angle_deg`, `target_angle_deg`, `therapy_mode`, `therapy_status`, `direction`, `completed_cycles`, `completed_steps`, `motor_state`, `speed_pct`, `magnet_status`) serta memperbaiki `monitoring_status` pada jalur EMQX MQTT (`"ON"`/`"OFF"`); impor CSV tetap kompatibel mundur dengan format 6 kolom lama.
+- Ditambahkan `.cfignore` agar unggahan Cloudflare Pages tidak menyertakan `.git/`, AI skills, firmware, docs, poster, atau file rahasia lokal.
 - Seluruh dokumentasi GitHub (`README.md`, `docs/*`, `poster/README.md`) dan teks status pada Web HMI (`js/i18n.js`, `index.html`) diperbarui untuk mencerminkan status proyek yang sudah selesai, terintegrasi, dan dikonfirmasi lulus uji hardware/cloud oleh tim proyek (dengan tetap mempertahankan disclaimer akademik non-klinis).
 
 ### Added
