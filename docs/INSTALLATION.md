@@ -83,7 +83,7 @@ arduino-cli compile --fqbn esp32:esp32:esp32doit-devkit-v1 "firmware\pkeloroo" -
 
 ---
 
-## 4. Deployment Cloudflare Pages (Manual — Jangan Lakukan Sebelum Audit & Cloudflare Access Aktif)
+## 4. Deployment Cloudflare Pages (Untuk Replikasi / Deployment Baru)
 
 1. Pada **Cloudflare Pages → Settings → Environment Variables**, simpan sebagai **Encrypted Secrets**:
    - `EMQX_API_BASE`

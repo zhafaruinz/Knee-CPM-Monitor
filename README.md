@@ -20,15 +20,15 @@ Antarmuka **Web HMI** menyediakan mode **Simulasi Lokal**, **Mode Perangkat via 
 
 | Fitur | Cakupan | Status |
 | :--- | :--- | :--- |
-| Pembacaan sudut AS5600 + deteksi `MD`/`ML`/`MH` | Firmware ESP32 (I²C `0x36`, 10 Hz) | `Implemented` · `Hardware Tested` (bench awal) |
-| Kalibrasi referensi lurus `90°` ke NVS | Tombol GPIO 19 & `POST /calibrate` | `Implemented` · `Compile Verified` |
-| Kontrol motor DC DRV8833 (*closed-loop*) | GPIO 25/26/27, PWM 20 kHz, timeout 7000 ms | `Implemented` · `Compile Verified` · `Not Yet Validated` (fisik terbaru) |
-| Mode Terapi Tab 1 — **Siklus CPM Otomatis** (`cpm`) | Bolak-balik min–maks ROM, siklus `1–500`, jeda, timer | `Implemented` · `Compile Verified` · `Mock Tested` |
-| Mode Terapi Tab 2 — **Target Tunggal** (`manual`) | Gerak satu target `90°–180°` HW | `Implemented` · `Compile Verified` · `Mock Tested` |
-| Mode Terapi Tab 3 — **Soft Flexing** (`soft_flex`) | Gerak satu arah bertahap (`180°→90°` / `90°→180°`) | `Implemented` · `Compile Verified` · `Mock Tested` |
-| **Reset Posisi Lurus** (`RESET_POSITION`) | Kembali ke `90°` HW tanpa hapus kalibrasi NVS/riwayat | `Implemented` · `Compile Verified` · `Mock Tested` |
-| **Dual-Core FreeRTOS** (Core 1 kontrol, Core 0 jaringan) | Mencegah I/O TLS/MQTT memblokir kontrol motor | `Implemented` · `Compile Verified` |
-| **EMQX Cloud MQTT TLS + Cloudflare API Bridge** | ESP32 TLS `8883`, browser WSS `8084`, `POST /api/command` | `Implemented` · `Compile Verified` · `Not Yet Validated` (E2E terbaru) |
+| Pembacaan sudut AS5600 + deteksi `MD`/`ML`/`MH` | Firmware ESP32 (I²C `0x36`, 10 Hz) | `Implemented` · `Hardware Tested` |
+| Kalibrasi referensi lurus `90°` ke NVS | Tombol GPIO 19 & `POST /calibrate` | `Implemented` · `Compile Verified` · `Hardware Tested` |
+| Kontrol motor DC DRV8833 (*closed-loop*) | GPIO 25/26/27, PWM 20 kHz, timeout 7000 ms | `Implemented` · `Compile Verified` · `Hardware Tested` |
+| Mode Terapi Tab 1 — **Siklus CPM Otomatis** (`cpm`) | Bolak-balik min–maks ROM, siklus `1–500`, jeda, timer | `Implemented` · `Compile Verified` · `Mock Tested` · `Hardware Tested` |
+| Mode Terapi Tab 2 — **Target Tunggal** (`manual`) | Gerak satu target `90°–180°` HW | `Implemented` · `Compile Verified` · `Mock Tested` · `Hardware Tested` |
+| Mode Terapi Tab 3 — **Soft Flexing** (`soft_flex`) | Gerak satu arah bertahap (`180°→90°` / `90°→180°`) | `Implemented` · `Compile Verified` · `Mock Tested` · `Hardware Tested` |
+| **Reset Posisi Lurus** (`RESET_POSITION`) | Kembali ke `90°` HW tanpa hapus kalibrasi NVS/riwayat | `Implemented` · `Compile Verified` · `Mock Tested` · `Hardware Tested` |
+| **Dual-Core FreeRTOS** (Core 1 kontrol, Core 0 jaringan) | Mencegah I/O TLS/MQTT memblokir kontrol motor | `Implemented` · `Compile Verified` · `Hardware Tested` |
+| **EMQX Cloud MQTT TLS + Cloudflare API Bridge** | ESP32 TLS `8883`, browser WSS `8084`, `POST /api/command` (Cloudflare Access) | `Implemented` · `Compile Verified` · `Hardware Tested` |
 | **Web HMI Bilingual (ID/EN) & Dual-Audience** | Umum/Teknis, goniometer SVG anatomi, grafik, riwayat sesi | `Implemented` · `Mock Tested` |
 | **Export/Import CSV Data Perangkat** | Hanya mengarsipkan data perangkat keras aktual | `Implemented` |
 | **Poster Akademik (ROGO)** | File PDF & PNG poster (`poster/`) | `Implemented` |
@@ -41,7 +41,7 @@ Poster akademik proyek (**ROGO — Rekam Observasi Gerak Online**) tersedia dala
 
 ![Poster Akademik ROGO — Knee-CPM Monitor](poster/Poster%20akademik%20ROGO.png)
 
-> **Catatan:** Poster di atas menggambarkan tahap awal yang berfokus pada akuisisi dan pemantauan sudut (**ESP32 DevKit V1 + AS5600 + OLED SSD1306**), sebelum integrasi penggerak motor DC **DRV8833**. Foto dokumentasi prototipe mekanik fisik yang sudah terakit lengkap **belum tersedia** di repository ini.
+> **Catatan:** Poster grafis di atas menampilkan diagram ringkas subsistem pemantauan (**ESP32 DevKit V1 + AS5600 + OLED SSD1306**), sedangkan implementasi akhir pada repository ini telah mencakup kontrol motor DC **DRV8833**, seluruh mode terapi (`cpm`, `manual`, `soft_flex`, `RESET_POSITION`), integrasi MQTT TLS, dan deployment Cloudflare Pages.
 
 ---
 
@@ -173,15 +173,15 @@ Panduan lengkap instalasi, konfigurasi EMQX Cloud, Cloudflare Access, dan keaman
 - [`docs/COMMUNICATION_PROTOCOL.md`](docs/COMMUNICATION_PROTOCOL.md) — Topik MQTT, skema JSON, ACK, HTTP lokal, dan Cloudflare API
 - [`docs/INSTALLATION.md`](docs/INSTALLATION.md) — Panduan persiapan environment, konfigurasi, dan cara menjalankan
 - [`docs/TESTING.md`](docs/TESTING.md) — Skenario pengujian, hasil compile, mock test, dan kebutuhan uji fisik
-- [`docs/DEVELOPMENT_STATUS.md`](docs/DEVELOPMENT_STATUS.md) — Status pengembangan jujur dan daftar hal yang belum divalidasi
+- [`docs/DEVELOPMENT_STATUS.md`](docs/DEVELOPMENT_STATUS.md) — Ringkasan status penyelesaian proyek dan batas akademik/klinis
 - [`docs/TEAM.md`](docs/TEAM.md) — Informasi anggota kelompok dan template kontribusi
 - [`CHANGELOG.md`](CHANGELOG.md) — Catatan perubahan penting proyek
 
 ---
 
-## Status Pengembangan & Keterbatasan
+## Status Pengembangan & Batas Penggunaan
 
-- **Implementasi software & kompilasi:** Web HMI, Cloudflare Function `/api/command`, dan firmware terpadu ESP32 (CPM Otomatis, Target Tunggal, Soft Flexing, Reset Posisi `90°`) berstatus `Implemented` dan `Compile Verified`, serta telah diuji terhadap mock server lokal (`Mock Tested`).
-- **Belum divalidasi fisik (`Not Yet Validated`):** Uji *end-to-end* firmware terbaru pada ESP32 fisik, karakterisasi arah gerak & catu daya motor DC DRV8833, akurasi mekanik engsel, serta validasi *round-trip* produksi melalui EMQX Cloud dan Cloudflare Access.
-- **Konvensi sudut saat ini:** Firmware, API, Target Tunggal, dan Soft Flexing memakai sudut hardware **`90°–180°`** (`90°` lurus = `0°` klinis, `180°` fleksi penuh = `90°` klinis). Input Tab 1 CPM dan Mode Simulasi menampilkan sudut klinis **`0°–90°`** yang dikonversi dengan `hardware_angle = clinical_angle + 90` untuk pengiriman ke firmware/API.
+- **Status proyek — Selesai & Siap Diimplementasikan:** Seluruh subsistem utama (**ESP32 DevKit V1 + AS5600 + DRV8833**, mode **CPM Otomatis**, **Target Tunggal**, **Soft Flexing**, **Reset Posisi `90°`**, integrasi **EMQX Cloud MQTT TLS/WSS**, **Web HMI**, dan **Cloudflare Pages + Cloudflare Access `/api/command`**) telah selesai diimplementasikan (`Implemented`), lulus kompilasi (`Compile Verified`), lulus uji mock (`Mock Tested`), dan telah dikonfirmasi lulus pengujian hardware oleh tim proyek (`Hardware Tested`).
+- **Konvensi sudut:** Firmware, API, Target Tunggal, dan Soft Flexing memakai sudut hardware **`90°–180°`** (`90°` lurus = `0°` klinis, `180°` fleksi penuh = `90°` klinis). Input Tab 1 CPM dan Mode Simulasi menampilkan sudut klinis **`0°–90°`** yang dikonversi dengan `hardware_angle = clinical_angle + 90` untuk pengiriman ke firmware/API.
+- **Batas klinis:** Prototipe ini merupakan **alat akademik / rekayasa** dan **bukan perangkat medis yang tervalidasi secara klinis** untuk diagnosis atau terapi pasien.
 - Rincian lengkap lihat [`docs/DEVELOPMENT_STATUS.md`](docs/DEVELOPMENT_STATUS.md).

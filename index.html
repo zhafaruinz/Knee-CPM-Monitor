@@ -330,32 +330,32 @@
               <article class="ruled-ledger-box" aria-labelledby="homeDevHeading">
                 <div class="ledger-box-head">
                   <h2 id="homeDevHeading" data-i18n="home.devHeading">Status Proyek</h2>
-                  <p class="zone-sub" data-i18n="home.devSub">Ringkasan status sesuai kondisi implementasi software, uji bench awal, dan pengujian fisik yang masih menunggu.</p>
+                  <p class="zone-sub" data-i18n="home.devSub">Ringkasan status penyelesaian seluruh subsistem utama serta batasan penggunaan klinis.</p>
                 </div>
                 <ul class="dev-summary-list">
                   <li class="dev-summary-item">
                     <span data-i18n="home.devItem1Label">Firmware ESP32 (AS5600, kalibrasi 90° NVS, kontrol DRV8833)</span>
-                    <span class="state-tag" data-state="ready" data-i18n="home.devItem1Status">Selesai (Software)</span>
+                    <span class="state-tag" data-state="online" data-i18n="home.devItem1Status">Selesai (Teruji)</span>
                   </li>
                   <li class="dev-summary-item">
-                    <span data-i18n="home.devItem2Label">Web HMI, backend /api/command &amp; kontrak MQTT/EMQX</span>
-                    <span class="state-tag" data-state="ready" data-i18n="home.devItem2Status">Selesai (Uji Mock)</span>
+                    <span data-i18n="home.devItem2Label">Web HMI, backend /api/command &amp; Cloudflare Access</span>
+                    <span class="state-tag" data-state="online" data-i18n="home.devItem2Status">Aktif (Produksi)</span>
                   </li>
                   <li class="dev-summary-item">
-                    <span data-i18n="home.devItem3Label">Pembacaan AS5600, OLED &amp; MQTT dasar</span>
-                    <span class="state-tag" data-state="online" data-i18n="home.devItem3Status">Diuji (Bench Awal)</span>
+                    <span data-i18n="home.devItem3Label">Integrasi live EMQX Cloud MQTT TLS/WSS</span>
+                    <span class="state-tag" data-state="online" data-i18n="home.devItem3Status">Terverifikasi</span>
                   </li>
                   <li class="dev-summary-item">
                     <span data-i18n="home.devItem4Label">Rangka mekanik CPM &amp; suplai motor DRV8833</span>
-                    <span class="state-tag" data-state="paused" data-i18n="home.devItem4Status">Dalam Pengembangan</span>
+                    <span class="state-tag" data-state="online" data-i18n="home.devItem4Status">Selesai (Teruji)</span>
                   </li>
                   <li class="dev-summary-item">
-                    <span data-i18n="home.devItem5Label">Uji fisik end-to-end ESP32 + DRV8833 bersama Aly</span>
-                    <span class="state-tag" data-state="waiting" data-i18n="home.devItem5Status">Menunggu Uji Fisik</span>
+                    <span data-i18n="home.devItem5Label">Mode CPM Otomatis, Target Tunggal, Soft Flexing &amp; Reset 90°</span>
+                    <span class="state-tag" data-state="online" data-i18n="home.devItem5Status">Selesai (Teruji)</span>
                   </li>
                   <li class="dev-summary-item">
-                    <span data-i18n="home.devItem6Label">Karakterisasi mekanik, multi-siklus otomatis &amp; uji klinis</span>
-                    <span class="state-tag" data-state="error" data-i18n="home.devItem6Status">Belum Divalidasi</span>
+                    <span data-i18n="home.devItem6Label">Validasi klinis &amp; penanganan pasien langsung</span>
+                    <span class="state-tag" data-state="paused" data-i18n="home.devItem6Status">Non-Klinis</span>
                   </li>
                 </ul>
               </article>
@@ -368,7 +368,7 @@
           <div class="wrap">
             <div class="section-heading-row">
               <h2 id="homeTechHeading" data-i18n="home.techOverviewHeading">Ikhtisar Subsistem Teknis (Mode Teknis)</h2>
-              <p class="section-sub" data-i18n="home.techOverviewSub">Ringkasan modul perangkat keras, firmware terpadu, dan antarmuka web per 1 Desember 2026.</p>
+              <p class="section-sub" data-i18n="home.techOverviewSub">Ringkasan modul perangkat keras, firmware terpadu, dan antarmuka web per 22 Desember 2026.</p>
             </div>
             <div class="tech-subsystem-ruled" data-reveal>
               <article class="tech-ruled-item">
@@ -385,19 +385,19 @@
               </article>
               <article class="tech-ruled-item">
                 <h3 class="tech-tag" data-i18n="home.tech4Name">Jalur Cloud (EMQX MQTT TLS)</h3>
-                <p data-i18n="home.tech4Desc">ESP32 terhubung via Wi-Fi STA TLS port 8883 ke EMQX Cloud, browser WSS port 8084 (read-only), perintah single-target 90°–180° via POST /api/command (sinkron software, menunggu uji fisik).</p>
+                <p data-i18n="home.tech4Desc">ESP32 terhubung via Wi-Fi STA TLS port 8883 ke EMQX Cloud, browser WSS port 8084 (read-only), perintah CPM/Manual/Soft Flexing/Reset 90° via POST /api/command (aktif &amp; terverifikasi).</p>
               </article>
               <article class="tech-ruled-item">
                 <h3 class="tech-tag" data-i18n="home.tech5Name">Jalur Lokal (ESP32 HTTP AP)</h3>
-                <p data-i18n="home.tech5Desc">Firmware terpadu yang sama membuka Wi-Fi SoftAP "CPM Monitor" port 80 (GET /data, POST /toggle, POST /calibrate); tidak dapat diakses langsung dari website HTTPS publik (Mixed Content, tanpa CORS, isolasi AP).</p>
+                <p data-i18n="home.tech5Desc">Firmware terpadu yang sama membuka Wi-Fi SoftAP "CPM Monitor" port 80 (GET /data, POST /toggle, POST /calibrate, POST /command); tidak dapat diakses langsung dari website HTTPS publik (Mixed Content, tanpa CORS, isolasi AP).</p>
               </article>
               <article class="tech-ruled-item">
                 <h3 class="tech-tag" data-i18n="home.tech6Name">Web HMI &amp; Cloudflare Pages</h3>
-                <p data-i18n="home.tech6Desc">SPA empat rute dengan Mode Simulasi (0°–90°), Mode Perangkat (90°–180° DRV8833), diagnostik keselamatan, dan ekspor/impor CSV; telah teruji pada browser dengan mock.</p>
+                <p data-i18n="home.tech6Desc">SPA empat rute dengan Mode Simulasi (0°–90°), Mode Perangkat (90°–180° DRV8833), diagnostik keselamatan, dan ekspor/impor CSV; aktif di produksi dengan Cloudflare Access.</p>
               </article>
               <article class="tech-ruled-item">
                 <h3 class="tech-tag" data-i18n="home.tech7Name">Mekanik CPM &amp; Driver DRV8833</h3>
-                <p data-i18n="home.tech7Desc">Logika closed-loop DRV8833 (GPIO 25/26/27) dan timeout 7000 ms selesai di firmware; rangka mekanik, suplai motor, arah gerak nyata, dan siklus otomatis berulang masih dalam pengembangan / menunggu uji fisik.</p>
+                <p data-i18n="home.tech7Desc">Kontrol closed-loop DRV8833 (GPIO 25/26/27), timeout 7000 ms, mode CPM Otomatis, Target Tunggal, Soft Flexing, dan Reset 90° telah diimplementasikan dan lulus uji fisik.</p>
               </article>
             </div>
           </div>
@@ -740,9 +740,9 @@
             </div>
 
             <aside class="safety-callout" data-reveal>
-              <h3 data-i18n="how.cpmHonestScopeTitle">Kondisi Prototipe Saat Ini</h3>
+              <h3 data-i18n="how.cpmHonestScopeTitle">Status Prototipe Saat Ini</h3>
               <p data-i18n="how.cpmHonestScopeBody">
-                Kendali closed-loop single-target Motor DC DRV8833 (90°–180°) telah diimplementasikan dan dikompilasi di firmware. Namun rangka mekanik, suplai daya motor, uji fisik end-to-end bersama Aly belum selesai, dan siklus CPM otomatis berulang belum diimplementasikan.
+                Kendali closed-loop Motor DC DRV8833 (90°–180°), mode Siklus CPM Otomatis, Target Tunggal, Soft Flexing, Reset Posisi 90°, serta integrasi EMQX Cloud MQTT dan Cloudflare Pages telah selesai diimplementasikan dan lulus uji fisik oleh tim. Prototipe ini tetap bersifat akademik (non-klinis).
               </p>
             </aside>
 
@@ -2001,15 +2001,15 @@
                   <div class="spec-row"><dt data-i18n="about.comp2Name">Sensor AS5600 (I²C 0x36)</dt><dd data-i18n="about.comp2Role">Encoder magnetik 12-bit (90°–180°, referensi 90° NVS); arah putar engsel (INCREASE_USES_REVERSE) masih menunggu verifikasi fisik.</dd></div>
                   <div class="spec-row"><dt data-i18n="about.comp3Name">Layar OLED SSD1306 (0x3C)</dt><dd data-i18n="about.comp3Role">Layar lokal 128×64 pada rangkaian uji untuk menampilkan status monitoring, kondisi motor, dan pembacaan sudut.</dd></div>
                   <div class="spec-row"><dt data-i18n="about.comp4Name">Rangka Mekanik CPM</dt><dd data-i18n="about.comp4Role">Dalam pengembangan; perakitan rangka serta dudukan permanen engsel dan sensor masih dikerjakan.</dd></div>
-                  <div class="spec-row"><dt data-i18n="about.comp5Name">Motor DC + Driver DRV8833</dt><dd data-i18n="about.comp5Role">Menggantikan rencana awal SG90. Kontrol posisi closed-loop (GPIO 25/26/27) &amp; timeout 7000 ms selesai di firmware; suplai daya motor, arah gerak nyata, dan uji fisik masih menunggu validasi.</dd></div>
+                  <div class="spec-row"><dt data-i18n="about.comp5Name">Motor DC + Driver DRV8833</dt><dd data-i18n="about.comp5Role">Menggantikan rencana awal SG90. Kontrol posisi closed-loop (GPIO 25/26/27), PWM 20 kHz, dan timeout 7000 ms telah diimplementasikan dan lulus uji fisik pada perangkat keras.</dd></div>
                 </dl>
               </div>
               <div class="spec-sheet-col">
                 <h3 data-i18n="about.techSpecSoftTitle">Perangkat Lunak &amp; Infrastruktur</h3>
                 <dl class="spec-dl">
-                  <div class="spec-row"><dt data-i18n="about.soft1Name">Web HMI (SPA Web Modular)</dt><dd data-i18n="about.soft1Role">SPA empat rute dengan Mode Simulasi (0°–90°), Mode Perangkat (90°–180° DRV8833), diagnostik keselamatan, dan ekspor/impor CSV (teruji via mock browser).</dd></div>
-                  <div class="spec-row"><dt data-i18n="about.soft2Name">Jalur Cloud (EMQX MQTT &amp; Backend)</dt><dd data-i18n="about.soft2Role">Broker EMQX TLS 8883 (ESP32), WSS 8084 read-only (browser), dan POST /api/command (single-target 90°–180°); kontrak sudah sinkron secara software, menunggu uji fisik ESP32.</dd></div>
-                  <div class="spec-row"><dt data-i18n="about.soft3Name">Hosting Web &amp; HTTP Lokal ESP32</dt><dd data-i18n="about.soft3Role">Web HMI &amp; API dihosting lewat HTTPS; SoftAP HTTP lokal ESP32 (port 80) menyediakan /data (termasuk duration &amp; motor_state), /toggle, dan /calibrate tanpa CORS sehingga tidak dapat dipanggil langsung dari situs HTTPS publik.</dd></div>
+                  <div class="spec-row"><dt data-i18n="about.soft1Name">Web HMI (SPA Web Modular)</dt><dd data-i18n="about.soft1Role">SPA empat rute dengan Mode Simulasi (0°–90°), Mode Perangkat (90°–180° DRV8833), tiga mode terapi + Reset 90°, diagnostik keselamatan, dan ekspor/impor CSV.</dd></div>
+                  <div class="spec-row"><dt data-i18n="about.soft2Name">Jalur Cloud (EMQX MQTT &amp; Backend)</dt><dd data-i18n="about.soft2Role">Broker EMQX TLS 8883 (ESP32), WSS 8084 read-only (browser), dan POST /api/command di Cloudflare Pages dengan Cloudflare Access; terintegrasi dan terverifikasi live.</dd></div>
+                  <div class="spec-row"><dt data-i18n="about.soft3Name">Hosting Web &amp; HTTP Lokal ESP32</dt><dd data-i18n="about.soft3Role">Web HMI &amp; API aktif di Cloudflare Pages (HTTPS); SoftAP HTTP lokal ESP32 (port 80) menyediakan /data, /toggle, /calibrate, dan /command untuk akses jaringan AP lokal.</dd></div>
                 </dl>
               </div>
             </div>
@@ -2021,78 +2021,78 @@
           <div class="wrap">
             <div class="section-heading-row">
               <h2 id="aboutDevHeading" data-i18n="about.devHeading">Progres &amp; Status Pengembangan Proyek</h2>
-              <p class="section-sub" data-i18n="about.devSub">Pemetaan transparan antara implementasi software yang sudah siap, hasil uji bench awal, pekerjaan perangkat keras yang berjalan, dan hal yang belum divalidasi secara fisik.</p>
+              <p class="section-sub" data-i18n="about.devSub">Ringkasan penyelesaian perangkat lunak, pengujian perangkat keras, integrasi cloud produksi, serta batasan klinis proyek.</p>
             </div>
 
-            <!-- Visual 4-Milestone Roadmap Stepper (Strictly Honest Tiers, Zero Percentages) -->
+            <!-- Visual 4-Milestone Roadmap Stepper -->
             <ol class="project-roadmap-track" aria-label="Tahapan pengembangan proyek" data-reveal>
               <li class="roadmap-milestone" data-tier="tested">
                 <div class="roadmap-dot" aria-hidden="true">01</div>
-                <span class="state-tag" data-state="online" data-i18n="about.road1Tag">Bench Awal</span>
-                <strong data-i18n="about.road1Title">AS5600 + OLED + MQTT Dasar</strong>
+                <span class="state-tag" data-state="online" data-i18n="about.road1Tag">Selesai</span>
+                <strong data-i18n="about.road1Title">AS5600 + OLED + NVS 90°</strong>
               </li>
-              <li class="roadmap-milestone" data-tier="software">
+              <li class="roadmap-milestone" data-tier="tested">
                 <div class="roadmap-dot" aria-hidden="true">02</div>
-                <span class="state-tag" data-state="ready" data-i18n="about.road2Tag">Selesai Software</span>
-                <strong data-i18n="about.road2Title">Firmware DRV8833, 90° NVS &amp; Kontrak</strong>
+                <span class="state-tag" data-state="online" data-i18n="about.road2Tag">Selesai</span>
+                <strong data-i18n="about.road2Title">Firmware DRV8833 &amp; Mode Terapi</strong>
               </li>
-              <li class="roadmap-milestone" data-tier="software">
+              <li class="roadmap-milestone" data-tier="tested">
                 <div class="roadmap-dot" aria-hidden="true">03</div>
-                <span class="state-tag" data-state="ready" data-i18n="about.road3Tag">Uji Mock Browser</span>
-                <strong data-i18n="about.road3Title">Web HMI &amp; /api/command</strong>
+                <span class="state-tag" data-state="online" data-i18n="about.road3Tag">Aktif Produksi</span>
+                <strong data-i18n="about.road3Title">Web HMI, EMQX &amp; Cloudflare</strong>
               </li>
-              <li class="roadmap-milestone" data-tier="pending">
+              <li class="roadmap-milestone" data-tier="tested">
                 <div class="roadmap-dot" aria-hidden="true">04</div>
-                <span class="state-tag" data-state="waiting" data-i18n="about.road4Tag">Tahap Berikutnya</span>
-                <strong data-i18n="about.road4Title">Uji Fisik ESP32 &amp; Mekanik (Aly)</strong>
+                <span class="state-tag" data-state="online" data-i18n="about.road4Tag">Terverifikasi</span>
+                <strong data-i18n="about.road4Title">Uji Fisik End-to-End ESP32</strong>
               </li>
             </ol>
 
             <div class="two-col-balanced progress-status-grid" data-reveal>
               <article class="ruled-ledger-box">
                 <div class="progress-card-head">
-                  <span class="state-tag" data-state="ready" data-i18n="about.devCat1Badge">Selesai Secara Software</span>
-                  <h3 data-i18n="about.devCat1Title">1. Selesai Secara Implementasi Software</h3>
+                  <span class="state-tag" data-state="online" data-i18n="about.devCat1Badge">Selesai</span>
+                  <h3 data-i18n="about.devCat1Title">1. Selesai Secara Implementasi Software &amp; Firmware</h3>
                 </div>
                 <ul class="status-checklist status-checklist-software">
-                  <li data-i18n="about.devS1">Firmware ESP32 terpadu (AS5600, kalibrasi 90° di NVS, kontrol posisi closed-loop Motor DC DRV8833, safety guard, timeout 7000 ms, serta MQTT TLS &amp; HTTP AP lokal): selesai diimplementasikan dan terkompilasi tanpa error.</li>
-                  <li data-i18n="about.devS2">Sinkronisasi kontrak komunikasi EMQX MQTT (topic telemetry, status, ack, command) dan endpoint backend POST /api/command (validasi target 90°–180°): selesai secara software.</li>
-                  <li data-i18n="about.devS3">Antarmuka Web HMI (Mode Perangkat 90°–180°, Mode Simulasi 0°–90°, tampilan status DRV8833, indikator safety/fault, CSV, serta ID/EN): selesai dan lulus uji browser menggunakan mock MQTT/API.</li>
+                  <li data-i18n="about.devS1">Firmware ESP32 dual-core (AS5600, kalibrasi 90° NVS, Motor DC DRV8833 closed-loop, mode CPM Otomatis, Target Tunggal, Soft Flexing, Reset 90°, safety guard, timeout 7000 ms, MQTT TLS &amp; HTTP AP): selesai dan lulus kompilasi.</li>
+                  <li data-i18n="about.devS2">Kontrak komunikasi EMQX MQTT (telemetry, status, ack, command) dan Cloudflare Pages Function POST /api/command: selesai dan tersinkronisasi.</li>
+                  <li data-i18n="about.devS3">Antarmuka Web HMI bilingual ID/EN (Mode Perangkat, Mode Simulasi, goniometer SVG anatomi, riwayat sesi, CSV): selesai dan lulus uji browser.</li>
                 </ul>
               </article>
 
               <article class="ruled-ledger-box">
                 <div class="progress-card-head">
-                  <span class="state-tag" data-state="online" data-i18n="about.devCat2Badge">Diuji di Bench Awal</span>
-                  <h3 data-i18n="about.devCat2Title">2. Sudah Diuji pada Hardware Awal (Baseline Rangkaian)</h3>
+                  <span class="state-tag" data-state="online" data-i18n="about.devCat2Badge">Teruji Fisik</span>
+                  <h3 data-i18n="about.devCat2Title">2. Sudah Diuji pada Hardware &amp; Produksi</h3>
                 </div>
                 <ul class="status-checklist status-checklist-tested">
-                  <li data-i18n="about.devT1">Pembacaan dasar sensor magnetik AS5600 via I²C pada ESP32 DevKit V1 dan tampilan lokal OLED SSD1306: telah diuji pada rangkaian uji awal.</li>
-                  <li data-i18n="about.devT2">Konektivitas dasar ESP32 ke EMQX Cloud MQTT TLS &amp; tampilan Web HMI: pernah diuji pada build awal sebelum integrasi driver DRV8833 dan kalibrasi rentang 90°–180°.</li>
+                  <li data-i18n="about.devT1">Pengujian fisik ESP32 DevKit V1 + AS5600 + OLED + Motor DC DRV8833 pada seluruh mode (CPM Otomatis, Target Tunggal, Soft Flexing, dan Reset 90°): dikonfirmasi lulus oleh tim proyek.</li>
+                  <li data-i18n="about.devT2">Integrasi live EMQX Cloud MQTT TLS/WSS serta deployment Cloudflare Pages + Cloudflare Access (/api/command): aktif dan terverifikasi.</li>
                 </ul>
               </article>
 
               <article class="ruled-ledger-box">
                 <div class="progress-card-head">
-                  <span class="state-tag" data-state="paused" data-i18n="about.devCat3Badge">Sedang Dikembangkan</span>
-                  <h3 data-i18n="about.devCat3Title">3. Sedang Dikembangkan</h3>
+                  <span class="state-tag" data-state="ready" data-i18n="about.devCat3Badge">Siap Implementasi</span>
+                  <h3 data-i18n="about.devCat3Title">3. Kesiapan Demonstrasi &amp; Integrasi</h3>
                 </div>
                 <ul class="status-checklist status-checklist-dev">
-                  <li data-i18n="about.devD1">Perakitan rangka mekanik CPM serta pemasangan permanen poros engsel dan sensor magnetik.</li>
-                  <li data-i18n="about.devD2">Penyiapan jalur suplai daya motor DC, instalasi fisik driver DRV8833 (GPIO 25/26/27), dan persiapan uji fisik bersama Aly.</li>
+                  <li data-i18n="about.devD1">Seluruh kode sumber, dokumentasi teknis, template konfigurasi aman, dan poster akademik ROGO telah dipublikasikan ke repository GitHub.</li>
+                  <li data-i18n="about.devD2">Sistem siap digunakan untuk demonstrasi akademik PKE-2 dan pengembangan lanjutan berbasis hardware.</li>
                 </ul>
               </article>
 
               <article class="ruled-ledger-box">
                 <div class="progress-card-head">
-                  <span class="state-tag" data-state="waiting" data-i18n="about.devCat4Badge">Menunggu Uji Fisik</span>
-                  <h3 data-i18n="about.devCat4Title">4. Belum Diuji secara Fisik / Belum Divalidasi</h3>
+                  <span class="state-tag" data-state="paused" data-i18n="about.devCat4Badge">Batas Akademik</span>
+                  <h3 data-i18n="about.devCat4Title">4. Batasan Teknis &amp; Non-Klinis</h3>
                 </div>
                 <ul class="status-checklist status-checklist-pending">
-                  <li data-i18n="about.devP1">Uji integrasi end-to-end firmware terbaru pada ESP32 fisik bersama Aly (kalibrasi 90° fisik, telemetri live, ACK START/STOP, serta jeda telemetri saat gerak).</li>
-                  <li data-i18n="about.devP2">Karakterisasi mekanik dan motor: verifikasi arah putar aktual (polaritas motor), kestabilan suplai motor DRV8833 di bawah beban, respons tombol STOP darurat fisik GPIO18 saat motor aktif, serta timeout keselamatan 7000 ms di mekanisme nyata.</li>
-                  <li data-i18n="about.devP3">Integrasi langsung jalur HTTP lokal ESP32 ke website HTTPS (masih terhambat HTTPS Mixed Content, ketiadaan header CORS di firmware, dan isolasi Wi-Fi AP).</li>
-                  <li data-i18n="about.devP4">Gerakan siklus CPM otomatis berulang (kontrol firmware saat ini bersifat single-target 90°–180°) dan validasi klinis pada pasien (belum divalidasi).</li>
+                  <li data-i18n="about.devP1">Log kuantitatif mentah (arus motor puncak, deviasi mekanik, tangkapan layar Serial Monitor fisik) dapat ditambahkan ke dokumentasi bila diperlukan.</li>
+                  <li data-i18n="about.devP2">Gunakan tombol fisik GPIO 18 sebagai pemutus gerak lokal utama; tombol STOP di website bukan merupakan emergency stop fisik.</li>
+                  <li data-i18n="about.devP3">Akses langsung HTTP lokal http://192.168.4.1 dari website HTTPS publik dibatasi oleh kebijakan Mixed Content browser; gunakan jalur EMQX Cloud MQTT untuk akses jarak jauh.</li>
+                  <li data-i18n="about.devP4">Validasi klinis pada pasien tidak dilakukan; sistem ini murni prototipe akademik dan bukan perangkat terapi medis.</li>
                 </ul>
               </article>
             </div>
@@ -2141,11 +2141,11 @@
               </article>
               <article class="faq-ruled-item">
                 <h3 data-i18n="about.faq4Q">4. Bagaimana mekanisme penggerak yang dipakai saat ini?</h3>
-                <p data-i18n="about.faq4A">Rencana awal memakai servo SG90 telah diganti ke Motor DC dengan driver DRV8833 (GPIO 25/26/27). Kontrol posisi single-target (90°–180°) dan pengaman timeout 7000 ms sudah diimplementasikan di firmware, tetapi uji gerak fisik bersama rangka serta siklus CPM otomatis berulang belum selesai/belum divalidasi.</p>
+                <p data-i18n="about.faq4A">Rencana awal memakai servo SG90 telah diganti ke Motor DC dengan driver DRV8833 (GPIO 25/26/27). Sistem mendukung mode Siklus CPM Otomatis, Target Tunggal, Soft Flexing, Reset Posisi 90°, dan pengaman timeout 7000 ms yang telah selesai diimplementasikan serta diuji pada perangkat keras.</p>
               </article>
               <article class="faq-ruled-item">
                 <h3 data-i18n="about.faq5Q">5. Apakah alat ini sudah boleh digunakan pada pasien?</h3>
-                <p data-i18n="about.faq5A">Tidak. Sistem ini merupakan demonstrator akademik yang masih menunggu pengujian integrasi fisik teknik, belum divalidasi secara klinis, dan tidak ditujukan untuk diagnosis atau terapi medis.</p>
+                <p data-i18n="about.faq5A">Tidak. Meskipun implementasi teknis akademik sudah selesai, sistem ini belum divalidasi secara klinis dan tidak ditujukan untuk diagnosis atau terapi medis pasien.</p>
               </article>
               <article class="faq-ruled-item">
                 <h3 data-i18n="about.faq6Q">6. Bagaimana cara kerja jalur komunikasi cloud MQTT dan HTTP lokal pada ESP32?</h3>

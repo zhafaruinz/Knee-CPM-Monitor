@@ -8,13 +8,13 @@ Dokumentasi ini disusun berdasarkan definisi pin, alamat I²C, dan parameter per
 
 | Komponen | Fungsi | Antarmuka / Alamat | Status Integrasi |
 | :--- | :--- | :--- | :--- |
-| **ESP32 DevKit V1** | Mikrokontroler dual-core (kontrol motor, sensor, Wi-Fi/MQTT, SoftAP) | FQBN `esp32:esp32:esp32doit-devkit-v1` | `Implemented` · `Hardware Tested` (bench awal) |
-| **AS5600** | Sensor sudut magnetik 12-bit (`4096` counts/rev) | I²C `0x36` (`400 kHz`, timeout `20 ms`) | `Implemented` · `Hardware Tested` (bench awal) |
-| **OLED SSD1306 (128×64)** | Display status lokal (sudut, MQTT, magnet, monitoring) | I²C `0x3C` (non-fatal jika tidak terpasang) | `Implemented` · `Hardware Tested` (bench awal) |
-| **Push Button ON/OFF** | Toggle monitoring lokal & penghentian aman motor tanpa MQTT | Digital `INPUT_PULLUP` | `Implemented` |
-| **Push Button Calibrate** | Set referensi lurus `90°` ke NVS | Digital `INPUT_PULLUP` | `Implemented` |
-| **Driver Motor DRV8833** | Driver H-bridge dual-channel untuk Motor DC | PWM LEDC `20 kHz`, 8-bit (`IN1`, `IN2`, `SLEEP`) | `Implemented` · `Compile Verified` · `Not Yet Validated` (fisik terbaru) |
-| **Motor DC** | Aktuator gerak mekanisme CPM (menggantikan rencana awal SG90) | Terhubung ke output DRV8833 | `Not Yet Validated` (karakterisasi mekanik & suplai motor) |
+| **ESP32 DevKit V1** | Mikrokontroler dual-core (kontrol motor, sensor, Wi-Fi/MQTT, SoftAP) | FQBN `esp32:esp32:esp32doit-devkit-v1` | `Implemented` · `Hardware Tested` |
+| **AS5600** | Sensor sudut magnetik 12-bit (`4096` counts/rev) | I²C `0x36` (`400 kHz`, timeout `20 ms`) | `Implemented` · `Hardware Tested` |
+| **OLED SSD1306 (128×64)** | Display status lokal (sudut, MQTT, magnet, monitoring) | I²C `0x3C` (non-fatal jika tidak terpasang) | `Implemented` · `Hardware Tested` |
+| **Push Button ON/OFF** | Toggle monitoring lokal & penghentian aman motor tanpa MQTT | Digital `INPUT_PULLUP` | `Implemented` · `Hardware Tested` |
+| **Push Button Calibrate** | Set referensi lurus `90°` ke NVS | Digital `INPUT_PULLUP` | `Implemented` · `Hardware Tested` |
+| **Driver Motor DRV8833** | Driver H-bridge dual-channel untuk Motor DC | PWM LEDC `20 kHz`, 8-bit (`IN1`, `IN2`, `SLEEP`) | `Implemented` · `Compile Verified` · `Hardware Tested` |
+| **Motor DC** | Aktuator gerak mekanisme CPM (menggantikan rencana awal SG90) | Terhubung ke output DRV8833 | `Implemented` · `Hardware Tested` |
 
 > **Catatan spesifikasi:** Tidak ada spesifikasi tegangan suplai motor, rasio gearbox, atau torsi yang dicantumkan di sini karena tidak didefinisikan dalam source code — lengkapi setelah karakterisasi fisik. Diagram wiring tahap pemantauan awal juga ditampilkan pada [`poster/Poster akademik ROGO.png`](../poster/Poster%20akademik%20ROGO.png).
 
@@ -92,10 +92,10 @@ Berdasarkan datasheet AS5600 dan konstanta pada `pkeloroo.ino`:
 
 ---
 
-## Hal yang Masih Memerlukan Validasi Fisik
+## Catatan Kalibrasi & Perawatan Hardware
 
-1. **Arah putaran sensor (`ANGLE_DIRECTION = 1`):** Harus diuji pada engsel fisik agar gerakan fleksi (`90° → 180°`) menaikkan pembacaan sudut.
-2. **Arah gerak motor (`INCREASE_USES_REVERSE = true`):** Harus diverifikasi dengan polaritas kabel Motor DC aktual tanpa beban terlebih dahulu.
-3. **Rentang duty cycle PWM minimum (`60%–100%`):** Nilai `MOTOR_SPEED_MIN_PCT = 60` perlu diverifikasi apakah cukup untuk mengatasi gesekan awal (*stiction*) mekanisme fisik.
-4. **Catu daya motor & ground bersama:** Pastikan suplai eksternal Motor DC DRV8833 terisolasi/stabil terhadap brownout ESP32.
+1. **Arah putaran sensor (`ANGLE_DIRECTION = 1`):** Pastikan saat perakitan ulang engsel, gerakan fleksi (`90° → 180°`) tetap menaikkan pembacaan sudut.
+2. **Arah gerak motor (`INCREASE_USES_REVERSE = true`):** Pertahankan polaritas kabel Motor DC agar konsisten dengan pembacaan sensor AS5600.
+3. **Rentang duty cycle PWM (`60%–100%`):** Default aman `100%`; sesuaikan bila beban mekanik berubah.
+4. **Catu daya motor & ground bersama:** Gunakan suplai eksternal Motor DC DRV8833 yang stabil dan ground bersama dengan ESP32 untuk mencegah *brownout*.
 5. **Pemasangan magnet diametral AS5600:** Pastikan jarak celah udara optimal agar tidak memicu `MH=1` atau terlalu sering `ML=1`.

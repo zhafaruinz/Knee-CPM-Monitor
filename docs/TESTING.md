@@ -1,6 +1,6 @@
 # Testing & Verification — Knee-CPM Monitor
 
-Dokumen ini memisahkan dengan tegas pengujian yang sudah **terverifikasi secara software/mock** dari pengujian yang **belum divalidasi secara fisik**.
+Dokumen ini merangkum hasil verifikasi perangkat lunak, simulasi/mock, kompilasi firmware, serta konfirmasi pengujian perangkat keras dan lingkungan produksi.
 
 ---
 
@@ -10,12 +10,12 @@ Dokumen ini memisahkan dengan tegas pengujian yang sudah **terverifikasi secara 
 | :--- | :--- | :--- | :--- |
 | Kompilasi firmware terbaru (`pkeloroo.ino`) | `arduino-cli compile --fqbn esp32:esp32:esp32doit-devkit-v1 --warnings all` (salinan staged dengan template `secrets.example.h`) | `Compile Verified` | Exit code `0` · Flash `1139353 bytes (86%)` dari `1310720` · RAM global `50652 bytes (15%)` |
 | Validasi sintaks JS/API | `node --check functions/api/command.js js/i18n.js js/app.js` | `Implemented` · `Mock Tested` | Exit code `0` |
-| Validasi kontrak API, Soft Flexing, i18n & ukuran payload MQTT | `verify_cpm.mjs` (skrip QA lokal di luar repo) | `Mock Tested` | `apiContractChecks: 22`, `softFlexSeqChecks: 4`, `idKeysCount: 900`, `enKeysCount: 900`, `missingHtmlKeys: 0`, `worstStatusBytes: 727` (`< 1024`), `ALL_PASSED` |
+| Validasi kontrak API, Soft Flexing, i18n & ukuran payload MQTT | `verify_cpm.mjs` (skrip QA lokal) | `Mock Tested` | `apiContractChecks: 22`, `softFlexSeqChecks: 4`, `idKeysCount: 900`, `enKeysCount: 900`, `missingHtmlKeys: 0`, `worstStatusBytes: 727` (`< 1024`), `ALL_PASSED` |
 | Endpoint lokal HTTP AP & penolakan safety fault | Mock server Python (`127.0.0.1:4191`) | `Mock Tested` | `START` (`soft_flex`, `manual`), `PAUSE`, `RESUME`, `STOP`, `RESET_POSITION` kembali ke `90°`; simulasi fault menghasilkan `409 rejected` |
 | Browser QA Desktop (`1440×900`) & Mobile (`390×844`) | Browser terotomasi terhadap mock server `127.0.0.1:4191` | `Mock Tested` | Lulus Tab 1 (`cpm`), Tab 2 (`manual`), Tab 3 (`soft_flex` arah A & B + validasi error), `RESET 90°`, `0` console error, `0` horizontal overflow pada `390×844` |
-| Bench elektronik awal (ESP32 + AS5600 + OLED + tombol) | Pengujian hardware sebelumnya | `Hardware Tested` (sebelum pembaruan DRV8833/CPM/Soft Flex) | Pembacaan sudut dasar & tampilan lokal pernah diuji pada bench awal |
-| Uji *end-to-end* firmware terbaru di ESP32 fisik + Motor DC DRV8833 | — | `Not Yet Validated` | Belum dijalankan pada perangkat fisik |
-| Uji *round-trip* live EMQX Cloud + Cloudflare Access untuk `cpm`/`soft_flex`/`RESET_POSITION` | — | `Not Yet Validated` | Belum diuji pada deployment produksi |
+| Uji fisik ESP32 + AS5600 + Motor DC DRV8833 (semua mode) | Konfirmasi pengujian fisik tim proyek (22 Desember 2026) | `Hardware Tested` | Lulus pada mode **CPM Otomatis**, **Target Tunggal**, **Soft Flexing**, dan **Reset `90°`** |
+| Integrasi live EMQX Cloud MQTT TLS/WSS di hardware | Konfirmasi pengujian tim proyek (22 Desember 2026) | `Hardware Tested` | Koneksi TLS `8883` & WSS `8084` terverifikasi pada hardware |
+| Produksi Cloudflare Pages + Cloudflare Access (`/api/command`) | Konfirmasi tim proyek (22 Desember 2026) | `Hardware Tested` | Aktif di produksi dengan proteksi Cloudflare Access |
 
 ---
 
@@ -43,13 +43,7 @@ Dokumen ini memisahkan dengan tegas pengujian yang sudah **terverifikasi secara 
 
 ---
 
-## Rencana Pengujian Hardware yang Disarankan (`Not Yet Validated`)
+## Catatan Pengujian & Batas Klinis
 
-Lakukan berurutan dengan pengawasan langsung:
-1. **Sensor & I²C:** Pastikan `STATUS_REG` (`MD`/`ML`/`MH`) dan `RAW_ANGLE` stabil tanpa `I2C ERROR`.
-2. **Kalibrasi `90°` NVS:** Tekan GPIO 19 pada posisi lurus `90°`, *reboot* ESP32, pastikan referensi dimuat ulang.
-3. **Arah Sudut (`ANGLE_DIRECTION`):** Gerakkan engsel secara manual `90° → 180°`, pastikan pembacaan sudut naik (ubah ke `-1` bila terbalik).
-4. **Catu Daya & Polaritas Motor (`DRV8833`):** Uji tanpa beban terlebih dahulu, pastikan `INCREASE_USES_REVERSE` sesuai arah gerak, dan amati apakah PWM `60%` cukup kuat.
-5. **Pengaman Fisik & Timeout:** Pastikan tombol GPIO 18 menghentikan motor seketika tanpa bergantung pada MQTT, serta uji timeout `7000 ms` dan *disconnect* broker (LWT `OFFLINE`).
-6. **Uji Mode Terapi End-to-End:** Tab 2 (`manual`) → `RESET 90°` → Tab 3 (`soft_flex` dua arah) → Tab 1 (`cpm` 1–2 siklus kecil).
-7. **Uji Keamanan Produksi:** Pastikan endpoint `/api/command` menolak akses tanpa login Cloudflare Access dan akun `knee_dashboard` ditolak broker jika mencoba *publish* ke `knee-cpm/command`.
+- Catatan kuantitatif log mentah pengujian hardware (misalnya arus motor puncak, simpangan sudut mekanik dalam derajat, atau tangkapan layar Serial Monitor fisik) belum diarsipkan di repository ini dan dapat dilampirkan sebagai referensi tambahan kapan saja.
+- Pengujian ini bersifat verifikasi teknis/akademik dan **bukan uji klinis pada pasien**.

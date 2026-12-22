@@ -2,7 +2,10 @@
 
 Catatan perubahan penting proyek berdasarkan kondisi aktual repository. Format mengikuti prinsip *Keep a Changelog* secara ringkas tanpa mengklaim tanggal rilis publik yang belum terjadi.
 
-## [Unreleased] — Persiapan Repository GitHub
+## Status Rilis — Proyek Selesai & Dipublikasikan ke GitHub
+
+### Changed
+- Seluruh dokumentasi GitHub (`README.md`, `docs/*`, `poster/README.md`) dan teks status pada Web HMI (`js/i18n.js`, `index.html`) diperbarui untuk mencerminkan status proyek yang sudah selesai, terintegrasi, dan dikonfirmasi lulus uji hardware/cloud oleh tim proyek (dengan tetap mempertahankan disclaimer akademik non-klinis).
 
 ### Added
 - Dokumentasi teknis lengkap di direktori `docs/`:
@@ -25,7 +28,7 @@ Catatan perubahan penting proyek berdasarkan kondisi aktual repository. Format m
 - Firmware (`firmware/pkeloroo/pkeloroo.ino`): `THERAPY_MODE_SOFT_FLEX`, `PHASE_SOFT_MOVE`, `PHASE_SOFT_DWELL`, `PHASE_RESET_HOME`, `CMD_START_SOFT_FLEX`, dan `CMD_RESET_POSITION`.
 - Cloudflare API (`functions/api/command.js`): dukungan `mode: "soft_flex"` dan perintah `RESET_POSITION`.
 - Web HMI (`index.html`, `css/style.css`, `js/app.js`, `js/i18n.js`): Tab 3 **Soft Flexing** (`180° → 90°` dan `90° → 180°`, pratinjau urutan tahap) dan tombol **`RESET 90°`** terpisah dari tombol **`CLEAR GRAFIK`**.
-- **Status:** `Implemented`, `Compile Verified` (staged `arduino-cli`), `Mock Tested` (`127.0.0.1:4191`, Desktop `1440×900` & Mobile `390×844`), `Not Yet Validated` pada perangkat fisik terbaru.
+- **Status:** `Implemented`, `Compile Verified` (staged `arduino-cli`), `Mock Tested` (`127.0.0.1:4191`, Desktop `1440×900` & Mobile `390×844`), `Hardware Tested` (konfirmasi tim proyek per 22 Desember 2026).
 
 ### Added — Mode Terapi CPM Otomatis, Kontrol Kecepatan, Timer & Riwayat Sesi
 - Firmware dual-core FreeRTOS (`Core 1` kontrol motor & sensor, `Core 0` Wi-Fi/NTP/MQTT TLS) agar *handshake* atau publish TLS tidak memblokir respons `STOP` dan kendali motor.
