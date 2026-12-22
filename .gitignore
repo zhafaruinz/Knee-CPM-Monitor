@@ -1,0 +1,73 @@
+# =============================================================================
+# Knee-CPM Monitor — .gitignore
+# Excludes local credentials, AI agent skills/internal files, and build/OS temp
+# while keeping all application source code, templates, and product docs.
+# =============================================================================
+
+# --- Local Secrets & Environment Credentials (NEVER commit) ---
+js/mqtt-config.local.js
+*.local.js
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
+
+# ESP32 Firmware Secrets (keep *.example.h templates)
+secrets.h
+firmware/**/secrets.h
+!secrets.example.h
+!firmware/**/secrets.example.h
+
+# Private keys & credential dumps
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+*secret*.json
+
+# --- AI Agent Skills, Configs, Caches & Internal Working Files ---
+.agents/
+.agent/
+.claude/
+.gemini/
+.antigravity/
+.cursor/
+.windsurf/
+.codex/
+.impeccable/
+.taste-skill/
+skills/
+**/skills/
+SKILL.md
+**/SKILL.md
+skills-lock.json
+PRODUCT.md
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+**/scratch/
+**/browser_evidence/
+**/browser_sandbox/
+
+# --- Node / Tooling / Build Output / Backups ---
+node_modules/
+dist/
+build/
+*.log
+*.tmp
+*.bak
+*.swp
+*.zip
+*.7z
+*.tar.gz
+
+# --- OS & IDE Files ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

@@ -1,0 +1,6 @@
+# Salin menjadi .dev.vars untuk pengujian lokal dengan: npx wrangler pages dev .
+# Jangan pernah mengisi kredensial asli pada file contoh ini.
+
+EMQX_API_BASE=https://your-deployment-id.emqxsl.com:8443/api/v5
+EMQX_APP_ID=your_emqx_app_id
+EMQX_APP_SECRET=your_emqx_app_secret

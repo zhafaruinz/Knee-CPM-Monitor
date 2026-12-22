@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="id" data-type="product" data-radius="sharp" data-buttons="solid" data-motion>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="page-type" content="product">
+  <meta name="site-kind" content="tech">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f9fa">
+  <title>Knee-CPM Monitor: Sistem Pemantauan Sudut Gerak Sendi Lutut</title>
+  <meta name="description" content="Prototipe sistem pemantauan sudut gerak sendi lutut berbasis AS5600, ESP32, driver Motor DC DRV8833 (90°–180°), serta Web HMI dengan simulasi 0°–90°.">
+  <meta property="og:title" content="Knee-CPM Monitor: Sistem Pemantauan Sudut Gerak Sendi Lutut">
+  <meta property="og:description" content="Prototipe pemantauan dan kendali sudut rotasi berbasis AS5600 12-bit, ESP32, DRV8833 (90°–180°), dan antarmuka instrumen web.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d7480' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h8l6 8'/%3E%3Ccircle cx='12' cy='9' r='2.4' fill='%230d7480' stroke='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add('m-enter');setTimeout(function(){document.documentElement.classList.add('m-enter-done');},700);</script>
+</head>
+<body data-audience="public" data-route="home">
+  <!-- Deal: cool-white-slate + Surgical Dark Workbench | Archivo + IBM Plex Sans + IBM Plex Mono | sharp (4/6/8px) | solid -->
+  <div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
+  <div class="ambient-mesh" aria-hidden="true"></div>
+  <div class="ambient-spotlight" id="ambientSpotlight" aria-hidden="true"></div>
+  <div class="instrument-frame">
+    <!-- Global Fixed Compact Navigation Header -->
+    <header class="instrument-header">
+      <div class="wrap header-wrap">
+        <a class="skip-link" href="#appMain" data-i18n="nav.skipToContent">Langsung ke konten utama</a>
+
+        <a href="#/home" class="header-identity header-brand-link" data-route-link="home">
+          <div class="brand-mark" aria-hidden="true">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <defs>
+                <linearGradient id="brandStrokeGrad" x1="11.5" y1="9" x2="18.5" y2="17.5" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0d7480" />
+                  <stop offset="100%" stop-color="#2ec4b6" />
+                </linearGradient>
+              </defs>
+              <path d="M18.2 9 A 6.7 6.7 0 0 1 15.6 14.3" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.3" stroke-dasharray="2 2" />
+              <line x1="4" y1="9" x2="11.5" y2="9" stroke="#6f8089" stroke-width="2" />
+              <line x1="11.5" y1="9" x2="18" y2="17" stroke="url(#brandStrokeGrad)" stroke-width="2.2" />
+              <circle cx="11.5" cy="9" r="3.4" fill="var(--header-bg)" stroke="#0d7480" stroke-width="1.5" />
+              <circle cx="11.5" cy="9" r="1.45" fill="#2ec4b6" />
+              <circle cx="18" cy="17" r="1.5" fill="var(--header-bg)" stroke="#2ec4b6" stroke-width="1.3" />
+            </svg>
+          </div>
+          <div class="title-block">
+            <span class="brand-name">Knee-CPM Monitor</span>
+            <span class="brand-sub" data-i18n="nav.brandSub">Sistem Pemantauan Sudut Gerak Sendi Lutut</span>
+          </div>
+        </a>
+
+        <button
+          type="button"
+          class="mobile-nav-toggle"
+          id="mobileNavToggleBtn"
+          aria-expanded="false"
+          aria-controls="headerNavDrawer"
+          aria-label="Buka menu navigasi"
+          data-i18n-aria="nav.menuToggleAria"
+        >
+          <svg class="mobile-menu-icon mobile-menu-icon-open" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="5.5" x2="17" y2="5.5" />
+            <line x1="3" y1="10" x2="17" y2="10" />
+            <line x1="3" y1="14.5" x2="17" y2="14.5" />
+          </svg>
+          <svg class="mobile-menu-icon mobile-menu-icon-close" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="5" y1="5" x2="15" y2="15" />
+            <line x1="15" y1="5" x2="5" y2="15" />
+          </svg>
+        </button>
+
+        <div class="header-nav-drawer" id="headerNavDrawer">
+          <nav class="primary-nav" aria-label="Navigasi utama" data-i18n-aria="nav.ariaLabel">
+            <a href="#/home" class="nav-link is-active" data-route-link="home" aria-current="page" data-i18n="nav.home">Beranda</a>
+            <a href="#/how-it-works" class="nav-link" data-route-link="how-it-works" data-i18n="nav.howItWorks">Cara Kerja</a>
+            <a href="#/monitoring" class="nav-link" data-route-link="monitoring">
+              <span class="led-square led-muted nav-live-dot" id="navMonitoringDot" aria-hidden="true"></span>
+              <span data-i18n="nav.monitoring">Pemantauan</span>
+            </a>
+            <a href="#/about" class="nav-link" data-route-link="about" data-i18n="nav.about">Tentang Proyek</a>
+            <span class="nav-active-indicator" id="navActiveIndicator" aria-hidden="true"></span>
+          </nav>
+
+          <!-- Audience Mode + Bilingual Selector -->
+          <div class="header-toggles">
+            <div class="audience-switch" id="audienceSwitch" role="group" aria-label="Pilih mode informasi audiens" data-i18n-aria="nav.audienceAria">
+              <span class="seg-indicator" aria-hidden="true"></span>
+              <button
+                type="button"
+                class="audience-btn is-active"
+                id="audiencePublicBtn"
+                data-audience="public"
+                aria-pressed="true"
+                title="Tampilan ringkas dan populer untuk pengunjung umum serta klinisi"
+                data-i18n-title="nav.audiencePublicTitle"
+                data-i18n="nav.audiencePublic"
+              >Mode Umum</button>
+              <button
+                type="button"
+                class="audience-btn"
+                id="audienceTechBtn"
+                data-audience="technical"
+                aria-pressed="false"
+                title="Detail arsitektur, diagnostik perangkat, dan kontrol operator"
+                data-i18n-title="nav.audienceTechTitle"
+                data-i18n="nav.audienceTech"
+              >Mode Teknis</button>
+            </div>
+
+            <div class="lang-switch" id="langSwitch" role="group" aria-label="Pilih bahasa antarmuka" data-i18n-aria="nav.langAria">
+              <span class="seg-indicator" aria-hidden="true"></span>
+              <button type="button" class="lang-btn is-active" id="langIdBtn" data-lang="id" aria-pressed="true" title="Bahasa Indonesia" data-i18n-title="nav.langIdLabel">ID</button>
+              <button type="button" class="lang-btn" id="langEnBtn" data-lang="en" aria-pressed="false" title="English" data-i18n-title="nav.langEnLabel">EN</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Live Route Announcement & Main Multi-View Router Container -->
+    <div id="routeAnnouncer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    <main id="appMain" class="app-main" tabindex="-1">
+
+      <!-- =================================================================
+           PAGE 01 — BERANDA / HOME (Clinical Light Editorial)
+           ================================================================= -->
+      <section id="page-home" class="page-view" data-route="home" aria-labelledby="homeHeroTitle">
+        <!-- Hero Band -->
+        <div class="page-band ground-base hero-band" data-enter>
+          <div class="wrap">
+            <div class="hero-grid">
+              <div class="hero-copy">
+                <span class="eyebrow-label" data-i18n="home.eyebrow">KNEE-CPM MONITOR · Knee Joint Motion Monitoring System</span>
+                <h1 id="homeHeroTitle" class="hero-title" data-i18n="home.title">Pemantauan Sudut Gerak Sendi Lutut</h1>
+                <p
+                  class="hero-intro"
+                  data-i18n-public="home.introPublic"
+                  data-i18n-technical="home.introTech"
+                >
+                  Knee-CPM Monitor adalah prototipe sistem untuk membaca dan menampilkan perubahan sudut gerak sendi lutut menggunakan sensor, mikrokontroler, dan teknologi IoT.
+                </p>
+
+                <!-- Verified Hard Facts Docked Strip -->
+                <div class="hero-facts-strip" aria-label="Ringkasan parameter utama" data-i18n-aria="home.factsAria">
+                  <span class="fact-chip mono-val" data-i18n-public="home.fact1Public" data-i18n-technical="home.fact1Tech">HW 90°–180° · Sim 0°–90°</span>
+                  <span class="fact-chip mono-val" data-i18n-public="home.fact2Public" data-i18n-technical="home.fact2Tech">Sensor Sudut Digital</span>
+                  <span class="fact-chip mono-val" data-i18n-public="home.fact3Public" data-i18n-technical="home.fact3Tech">Simulasi &amp; Perangkat</span>
+                </div>
+
+                <!-- Primary Actions (Max 2 Hero Actions) -->
+                <div class="hero-actions">
+                  <a href="#/monitoring" class="btn-clinical btn-primary-clinical" data-route-cta="monitoring" data-i18n="home.ctaMonitoring">Buka Pemantauan</a>
+                  <a href="#/how-it-works" class="btn-clinical btn-secondary-clinical" data-route-cta="how-it-works" data-i18n="home.ctaHow">Pelajari Cara Kerja</a>
+                </div>
+              </div>
+
+              <!-- Live Dark Instrument Preview Stage -->
+              <aside class="snapshot-panel ground-inverse" id="homeSnapshotPanel" aria-labelledby="homeSnapshotTitle">
+                <div class="zone-bar zone-bar-compact">
+                  <h2
+                    id="homeSnapshotTitle"
+                    data-i18n-public="home.snapshotHeadingPublic"
+                    data-i18n-technical="home.snapshotHeadingTech"
+                  >Status Sistem Saat Ini</h2>
+                  <span class="state-tag" id="homeSnapshotPill" data-state="sim">DATA SIMULASI</span>
+                </div>
+
+                <div class="snapshot-angle-row">
+                  <div>
+                    <span class="snapshot-meta-label" data-i18n="home.snapshotAngleLabel">Pembacaan Sudut Sensor</span>
+                    <div class="snapshot-angle-val">
+                      <span id="homeSnapshotAngle">0.0</span><span class="snapshot-angle-unit">°</span>
+                    </div>
+                  </div>
+                  <div class="snapshot-rig-thumb" aria-hidden="true">
+                    <svg aria-hidden="true" viewBox="0 0 96 62" fill="none">
+                      <line x1="46" y1="20" x2="88" y2="20" stroke="rgba(241,245,247,0.22)" stroke-width="1" stroke-dasharray="2.5 2.5" />
+                      <path id="homeThumbArc" d="" fill="rgba(46,196,182,0.22)" stroke="#2ec4b6" stroke-width="1.2" />
+                      <line x1="10" y1="20" x2="46" y2="20" stroke="#788c96" stroke-width="4.5" stroke-linecap="round" />
+                      <g id="homeThumbTibiaRig" transform="rotate(0 46 20)">
+                        <line x1="46" y1="20" x2="82" y2="20" stroke="#2ec4b6" stroke-width="4.2" stroke-linecap="round" />
+                        <path d="M 80 20 L 82 12" stroke="#64e3d6" stroke-width="3" stroke-linecap="round" />
+                        <circle cx="82" cy="20" r="2.6" fill="#0f171b" stroke="#64e3d6" stroke-width="1.4" />
+                      </g>
+                      <circle cx="46" cy="20" r="5.5" fill="#0f171b" stroke="#2ec4b6" stroke-width="1.8" />
+                      <circle cx="46" cy="20" r="2" fill="#64e3d6" />
+                    </svg>
+                  </div>
+                </div>
+
+                <dl class="snapshot-facts">
+                  <div class="snapshot-fact-row">
+                    <dt data-i18n="home.snapshotSourceLabel">Sumber Data</dt>
+                    <dd id="homeSnapshotSource">Data Simulasi</dd>
+                  </div>
+                  <div class="snapshot-fact-row">
+                    <dt data-i18n="home.snapshotMqttLabel">Koneksi Perangkat</dt>
+                    <dd id="homeSnapshotConn">SIMULASI SIAGA</dd>
+                  </div>
+                  <div class="snapshot-fact-row">
+                    <dt data-i18n="home.snapshotActuatorLabel">Kondisi Aktuator</dt>
+                    <dd id="homeSnapshotActuator" data-i18n="home.snapshotActuatorVal">Simulasi Virtual</dd>
+                  </div>
+                </dl>
+
+                <p class="snapshot-note" id="homeSnapshotNote" data-i18n="home.snapshotNoteSimPublic">
+                  Saat ini menggunakan Mode Simulasi untuk peragaan grafik tanpa perangkat fisik.
+                </p>
+
+                <a href="#/monitoring" class="btn-clinical btn-secondary-clinical btn-full-width" data-i18n="home.snapshotOpenBtn">Lihat Grafik Langsung</a>
+              </aside>
+            </div>
+          </div>
+        </div>
+
+        <!-- Band 2: Fitur Utama (Open Editorial Hairline Grid on --p-surface) -->
+        <section class="page-band ground-surface" aria-labelledby="homeCapHeading">
+          <div class="wrap">
+            <div class="section-heading-row" data-reveal>
+              <h2 id="homeCapHeading" data-i18n="home.capHeading">Fitur Utama</h2>
+              <p
+                class="section-sub"
+                data-i18n-public="home.capSubPublic"
+                data-i18n-technical="home.capSubTech"
+              >Tiga fungsi utama sistem untuk membaca, menampilkan, dan menghubungkan data sudut.</p>
+            </div>
+
+            <div class="cap-columns">
+              <article class="cap-col" data-reveal data-reveal-delay="0">
+                <div class="cap-visual-head" aria-hidden="true">
+                  <svg class="cap-vector-glyph" viewBox="0 0 88 38" fill="none">
+                    <rect x="1" y="1" width="86" height="36" rx="4" stroke="currentColor" stroke-opacity="0.16" />
+                    <circle cx="22" cy="19" r="10" stroke="#0d7480" stroke-width="1.6" />
+                    <path d="M22 9v4M22 25v4M12 19h4M28 19h4" stroke="#0d7480" stroke-width="1.3" stroke-linecap="round" />
+                    <line x1="22" y1="19" x2="29" y2="14" stroke="#2ec4b6" stroke-width="2" stroke-linecap="round" />
+                    <circle cx="22" cy="19" r="2.2" fill="#0d7480" />
+                    <path d="M39 14h28M39 19h20M39 24h36" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.4" stroke-dasharray="3 2" stroke-linecap="round" />
+                    <circle cx="75" cy="24" r="2.2" fill="#2ec4b6" />
+                  </svg>
+                </div>
+                <span class="panel-tag mono-val" data-i18n="home.cap1Tag">Akuisisi</span>
+                <h3 data-i18n="home.cap1Title">Pemantauan Sudut</h3>
+                <p data-i18n-public="home.cap1DescPublic" data-i18n-technical="home.cap1DescTech">Mengamati perubahan sudut gerak melalui sensor.</p>
+              </article>
+              <article class="cap-col" data-reveal data-reveal-delay="1">
+                <div class="cap-visual-head" aria-hidden="true">
+                  <svg class="cap-vector-glyph" viewBox="0 0 88 38" fill="none">
+                    <rect x="1" y="1" width="86" height="36" rx="4" stroke="currentColor" stroke-opacity="0.16" />
+                    <path d="M8 29h72" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+                    <path d="M8 10h72" stroke="#0d7480" stroke-opacity="0.3" stroke-dasharray="3 3" stroke-width="1" />
+                    <path d="M9 28 C18 28, 22 12, 31 12 C40 12, 44 26, 53 26 C62 26, 67 11, 79 11" stroke="#0d7480" stroke-width="2" stroke-linecap="round" />
+                    <circle cx="53" cy="26" r="2.6" fill="#2ec4b6" stroke="#ffffff" stroke-width="1" />
+                    <circle cx="79" cy="11" r="2.6" fill="#0d7480" />
+                  </svg>
+                </div>
+                <span class="panel-tag mono-val" data-i18n="home.cap2Tag">Visualisasi</span>
+                <h3 data-i18n="home.cap2Title">Tampilan Data</h3>
+                <p data-i18n-public="home.cap2DescPublic" data-i18n-technical="home.cap2DescTech">Menampilkan hasil pembacaan sensor melalui dashboard.</p>
+              </article>
+              <article class="cap-col" data-reveal data-reveal-delay="2">
+                <div class="cap-visual-head" aria-hidden="true">
+                  <svg class="cap-vector-glyph" viewBox="0 0 88 38" fill="none">
+                    <rect x="1" y="1" width="86" height="36" rx="4" stroke="currentColor" stroke-opacity="0.16" />
+                    <rect x="10" y="12" width="16" height="14" rx="2.5" stroke="#0d7480" stroke-width="1.5" />
+                    <rect x="36" y="10" width="16" height="18" rx="2.5" fill="#0d7480" fill-opacity="0.12" stroke="#0d7480" stroke-width="1.6" />
+                    <rect x="62" y="12" width="16" height="14" rx="2.5" stroke="#2ec4b6" stroke-width="1.5" />
+                    <path d="M26 19h10M52 19h10" stroke="#0d7480" stroke-width="1.5" stroke-linecap="round" />
+                    <circle cx="44" cy="19" r="2.3" fill="#2ec4b6" />
+                  </svg>
+                </div>
+                <span class="panel-tag mono-val" data-i18n="home.cap3Tag">Telemetri</span>
+                <h3 data-i18n="home.cap3Title">Koneksi Perangkat</h3>
+                <p data-i18n-public="home.cap3DescPublic" data-i18n-technical="home.cap3DescTech">Menghubungkan perangkat dengan sistem pemantauan.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Band 3: Tujuan Pengembangan & Status Proyek Ledger (Balanced Split on --p-bg) -->
+        <section class="page-band ground-base" aria-labelledby="homeWhyHeading">
+          <div class="wrap">
+            <div class="editorial-split-asymmetric" data-reveal>
+              <article class="editorial-prose">
+                <h2 id="homeWhyHeading" data-i18n="home.whyHeading">Tujuan Pengembangan</h2>
+                <p data-i18n-public="home.whyBodyPublic" data-i18n-technical="home.whyBodyTech">
+                  Knee-CPM Monitor dikembangkan sebagai prototipe akademik untuk mengeksplorasi pemantauan sudut gerak sendi lutut dengan konsep mekanisme Continuous Passive Motion (CPM). Sistem ini berfokus pada pembacaan dan visualisasi perubahan sudut secara digital.
+                </p>
+                <div class="inline-text-action">
+                  <a href="#/about" class="text-link-editorial" data-route-cta="about" data-i18n="home.ctaAbout">Tentang Proyek</a>
+                </div>
+
+                <!-- Clinical Biomechanical Vector Plate (Pure Inline SVG) -->
+                <figure class="rom-concept-plate" aria-hidden="true">
+                  <svg viewBox="0 0 420 156" fill="none" class="rom-concept-svg">
+                    <rect x="0.5" y="0.5" width="419" height="155" rx="6" fill="#0f171b" stroke="rgba(46,196,182,0.28)" />
+                    <!-- Reference baseline and 90-180 sweep sector -->
+                    <line x1="36" y1="54" x2="366" y2="54" stroke="rgba(241,245,247,0.16)" stroke-dasharray="4 4" stroke-width="1.2" />
+                    <line x1="194" y1="54" x2="194" y2="142" stroke="rgba(241,245,247,0.14)" stroke-dasharray="4 4" stroke-width="1.2" />
+                    <path d="M 194 54 L 278 54 A 84 84 0 0 1 194 138 Z" fill="rgba(46,196,182,0.12)" stroke="rgba(46,196,182,0.45)" stroke-width="1.3" />
+                    <!-- Mechanical CPM base rail -->
+                    <path d="M 46 74 H 170 C 178 74, 184 70, 188 64" stroke="#4e6572" stroke-width="4" stroke-linecap="round" />
+                    <path d="M 200 62 L 210 74 H 322 C 330 74, 336 70, 336 62" stroke="#364a54" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="5 3" />
+                    <!-- Femur / Thigh silhouette -->
+                    <path d="M 46 32 C 92 33, 140 37, 178 40 C 188 41, 198 39, 204 44 C 210 50, 210 61, 200 66 C 176 68, 114 71, 46 70 Z" fill="rgba(143,163,173,0.22)" stroke="#8fa3ad" stroke-width="1.2" />
+                    <!-- Straight reference tibia (90° HW / 0° Sim) -->
+                    <path d="M 206 42 C 238 44, 282 46, 316 48 C 326 43, 334 33, 338 24 C 343 24, 344 38, 342 54 C 340 62, 332 62, 318 60 C 282 65, 238 66, 202 64 Z" fill="rgba(100,227,214,0.14)" stroke="#64e3d6" stroke-width="1.2" stroke-dasharray="3 3" />
+                    <!-- Flexed tibia target (180° HW / 90° Sim) -->
+                    <g transform="rotate(90 194 54)">
+                      <path d="M 202 42 C 228 44, 256 46, 274 48 C 282 44, 286 38, 289 30 C 293 30, 294 40, 293 52 C 292 58, 285 59, 274 57 C 254 62, 224 63, 200 61 Z" fill="rgba(46,196,182,0.28)" stroke="#2ec4b6" stroke-width="1.5" />
+                    </g>
+                    <!-- Curved directional motion arrow -->
+                    <path d="M 294 64 A 102 102 0 0 1 214 134" stroke="#64e3d6" stroke-width="1.6" stroke-linecap="round" />
+                    <path d="M 218 128 L 210 135 L 220 138" stroke="#64e3d6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    <!-- Hinged AS5600 + DRV8833 pivot hub -->
+                    <circle cx="194" cy="54" r="11" fill="#0b1114" stroke="#2ec4b6" stroke-width="2" />
+                    <circle cx="194" cy="54" r="3.5" fill="#64e3d6" />
+                    <!-- Clean Vector Annotations -->
+                    <text x="352" y="42" fill="#b9c8cf" font-family="IBM Plex Mono, monospace" font-size="10.5">90° (NVS)</text>
+                    <text x="242" y="138" fill="#64e3d6" font-family="IBM Plex Mono, monospace" font-size="10.5">180° FLEKSI</text>
+                    <text x="20" y="138" fill="#8296a0" font-family="IBM Plex Mono, monospace" font-size="10">AS5600 + DRV8833 · 90°–180°</text>
+                  </svg>
+                </figure>
+              </article>
+
+              <article class="ruled-ledger-box" aria-labelledby="homeDevHeading">
+                <div class="ledger-box-head">
+                  <h2 id="homeDevHeading" data-i18n="home.devHeading">Status Proyek</h2>
+                  <p class="zone-sub" data-i18n="home.devSub">Ringkasan status sesuai kondisi implementasi software, uji bench awal, dan pengujian fisik yang masih menunggu.</p>
+                </div>
+                <ul class="dev-summary-list">
+                  <li class="dev-summary-item">
+                    <span data-i18n="home.devItem1Label">Firmware ESP32 (AS5600, kalibrasi 90° NVS, kontrol DRV8833)</span>
+                    <span class="state-tag" data-state="ready" data-i18n="home.devItem1Status">Selesai (Software)</span>
+                  </li>
+                  <li class="dev-summary-item">
+                    <span data-i18n="home.devItem2Label">Web HMI, backend /api/command &amp; kontrak MQTT/EMQX</span>
+                    <span class="state-tag" data-state="ready" data-i18n="home.devItem2Status">Selesai (Uji Mock)</span>
+                  </li>
+                  <li class="dev-summary-item">
+                    <span data-i18n="home.devItem3Label">Pembacaan AS5600, OLED &amp; MQTT dasar</span>
+                    <span class="state-tag" data-state="online" data-i18n="home.devItem3Status">Diuji (Bench Awal)</span>
+                  </li>
+                  <li class="dev-summary-item">
+                    <span data-i18n="home.devItem4Label">Rangka mekanik CPM &amp; suplai motor DRV8833</span>
+                    <span class="state-tag" data-state="paused" data-i18n="home.devItem4Status">Dalam Pengembangan</span>
+                  </li>
+                  <li class="dev-summary-item">
+                    <span data-i18n="home.devItem5Label">Uji fisik end-to-end ESP32 + DRV8833 bersama Aly</span>
+                    <span class="state-tag" data-state="waiting" data-i18n="home.devItem5Status">Menunggu Uji Fisik</span>
+                  </li>
+                  <li class="dev-summary-item">
+                    <span data-i18n="home.devItem6Label">Karakterisasi mekanik, multi-siklus otomatis &amp; uji klinis</span>
+                    <span class="state-tag" data-state="error" data-i18n="home.devItem6Status">Belum Divalidasi</span>
+                  </li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Band 4 (Technical Mode Only): Verified Subsystem Matrix on Full Dark Ground -->
+        <section class="page-band ground-inverse" data-audience-only="technical" aria-labelledby="homeTechHeading">
+          <div class="wrap">
+            <div class="section-heading-row">
+              <h2 id="homeTechHeading" data-i18n="home.techOverviewHeading">Ikhtisar Subsistem Teknis (Mode Teknis)</h2>
+              <p class="section-sub" data-i18n="home.techOverviewSub">Ringkasan modul perangkat keras, firmware terpadu, dan antarmuka web per 1 Desember 2026.</p>
+            </div>
+            <div class="tech-subsystem-ruled" data-reveal>
+              <article class="tech-ruled-item">
+                <h3 class="tech-tag" data-i18n="home.tech1Name">ESP32 DevKit V1</h3>
+                <p data-i18n="home.tech1Desc">Akuisisi I²C 400 kHz (GPIO 21/22), tombol GPIO 18 (ON/OFF &amp; STOP darurat), GPIO 19 (kalibrasi 90°), kendali DRV8833 (GPIO 25/26/27), serta Wi-Fi STA MQTT TLS dan SoftAP HTTP dalam satu firmware terpadu.</p>
+              </article>
+              <article class="tech-ruled-item">
+                <h3 class="tech-tag" data-i18n="home.tech2Name">Sensor AS5600</h3>
+                <p data-i18n="home.tech2Desc">Encoder magnetik 12-bit (I²C 0x36) membaca RAW_ANGLE dengan koreksi rollover, deteksi MD/ML/MH, dan kalibrasi 90° di NVS; arah putar engsel masih menunggu verifikasi fisik.</p>
+              </article>
+              <article class="tech-ruled-item">
+                <h3 class="tech-tag" data-i18n="home.tech3Name">OLED SSD1306</h3>
+                <p data-i18n="home.tech3Desc">Layar I²C lokal 128×64 (0x3C) pada rangkaian uji untuk menampilkan status monitoring, motor, dan sudut.</p>
+              </article>
+              <article class="tech-ruled-item">
+                <h3 class="tech-tag" data-i18n="home.tech4Name">Jalur Cloud (EMQX MQTT TLS)</h3>
+                <p data-i18n="home.tech4Desc">ESP32 terhubung via Wi-Fi STA TLS port 8883 ke EMQX Cloud, browser WSS port 8084 (read-only), perintah single-target 90°–180° via POST /api/command (sinkron software, menunggu uji fisik).</p>
+              </article>
+              <article class="tech-ruled-item">
+                <h3 class="tech-tag" data-i18n="home.tech5Name">Jalur Lokal (ESP32 HTTP AP)</h3>
+                <p data-i18n="home.tech5Desc">Firmware terpadu yang sama membuka Wi-Fi SoftAP "CPM Monitor" port 80 (GET /data, POST /toggle, POST /calibrate); tidak dapat diakses langsung dari website HTTPS publik (Mixed Content, tanpa CORS, isolasi AP).</p>
+              </article>
+              <article class="tech-ruled-item">
+                <h3 class="tech-tag" data-i18n="home.tech6Name">Web HMI &amp; Cloudflare Pages</h3>
+                <p data-i18n="home.tech6Desc">SPA empat rute dengan Mode Simulasi (0°–90°), Mode Perangkat (90°–180° DRV8833), diagnostik keselamatan, dan ekspor/impor CSV; telah teruji pada browser dengan mock.</p>
+              </article>
+              <article class="tech-ruled-item">
+                <h3 class="tech-tag" data-i18n="home.tech7Name">Mekanik CPM &amp; Driver DRV8833</h3>
+                <p data-i18n="home.tech7Desc">Logika closed-loop DRV8833 (GPIO 25/26/27) dan timeout 7000 ms selesai di firmware; rangka mekanik, suplai motor, arah gerak nyata, dan siklus otomatis berulang masih dalam pengembangan / menunggu uji fisik.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- =================================================================
+           PAGE 02 — CARA KERJA / HOW IT WORKS (Clinical Light Editorial)
+           ================================================================= -->
+      <section id="page-how-it-works" class="page-view" data-route="how-it-works" aria-labelledby="howTitle" hidden>
+        <!-- Header Band -->
+        <div class="page-band ground-base page-head-band">
+          <div class="wrap">
+            <header class="page-header-band">
+              <span class="eyebrow-label" data-i18n="how.eyebrow">Prinsip Kerja &amp; Alur Data</span>
+              <h1 id="howTitle" class="page-title" data-i18n="how.title">Cara Kerja Sistem</h1>
+              <p
+                class="page-lead"
+                data-i18n-public="how.leadPublic"
+                data-i18n-technical="how.leadTech"
+              >
+                Penjelasan ringkas mengenai bagaimana perubahan sudut pada poros alat dibaca oleh sensor, dikirim melalui internet, dan ditampilkan pada layar pemantauan.
+              </p>
+            </header>
+          </div>
+        </div>
+
+        <!-- PUBLIC MODE FLOW DIAGRAM + Animated Signal Bus -->
+        <section class="page-band ground-surface" data-audience-only="public" aria-labelledby="howPublicFlowHeading">
+          <div class="wrap">
+            <div class="section-head-with-control" data-reveal>
+              <div>
+                <h2 id="howPublicFlowHeading" data-i18n="how.publicFlowHeading">Alur Sederhana Sistem Pemantauan</h2>
+                <p class="section-sub" data-i18n="how.publicFlowSub">Empat tahap berurutan dari pengukuran sudut hingga tampilan grafik digital.</p>
+              </div>
+              <button type="button" id="flowPulseToggleBtn" class="flow-pause-btn" aria-pressed="false" title="Jeda atau lanjutkan animasi aliran sinyal" data-i18n-title="how.flowToggleAria" data-i18n-aria="how.flowToggleAria">
+                <svg class="flow-icon flow-icon-pause" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                  <rect x="2" y="1.5" width="2.8" height="9" rx="0.6" />
+                  <rect x="7.2" y="1.5" width="2.8" height="9" rx="0.6" />
+                </svg>
+                <svg class="flow-icon flow-icon-play" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                  <path d="M2.6 1.6L10.4 6L2.6 10.4V1.6Z" />
+                </svg>
+                <span id="flowPulseToggleText">Jeda</span>
+              </button>
+            </div>
+
+            <!-- Interactive Signal-Bus Schematic -->
+            <div class="signal-bus-frame" id="signalBusDiagram" data-reveal>
+              <svg class="signal-bus-svg" viewBox="0 0 960 44" fill="none" aria-hidden="true">
+                <line x1="60" y1="22" x2="900" y2="22" stroke="rgba(31,48,56,0.16)" stroke-width="2" />
+                <line x1="60" y1="22" x2="900" y2="22" stroke="#0d7480" stroke-opacity="0.38" stroke-width="2" stroke-dasharray="6 8" class="signal-track-dash" />
+                <line id="busSeg0" class="bus-seg" x1="120" y1="22" x2="360" y2="22" stroke="#0d7480" stroke-width="2.5" stroke-opacity="0.16" />
+                <line id="busSeg1" class="bus-seg" x1="360" y1="22" x2="600" y2="22" stroke="#0d7480" stroke-width="2.5" stroke-opacity="0.16" />
+                <line id="busSeg2" class="bus-seg" x1="600" y1="22" x2="840" y2="22" stroke="#0d7480" stroke-width="2.5" stroke-opacity="0.16" />
+                <circle id="busNode0" class="bus-node is-active" cx="120" cy="22" r="5.5" fill="#0d7480" />
+                <circle id="busNode1" class="bus-node" cx="360" cy="22" r="4.5" fill="#0d7480" />
+                <circle id="busNode2" class="bus-node" cx="600" cy="22" r="4.5" fill="#0d7480" />
+                <circle id="busNode3" class="bus-node" cx="840" cy="22" r="5" fill="#0d7480" />
+                <circle cx="120" cy="22" r="4" fill="#2ec4b6" class="signal-pulse-dot" />
+                <circle cx="120" cy="22" r="4" fill="#0d7480" class="signal-pulse-dot signal-pulse-dot-delay" />
+              </svg>
+            </div>
+
+            <div class="arch-flow arch-flow-4" role="group" aria-label="Empat tahap aliran data" data-reveal>
+              <button type="button" class="arch-node is-selected" data-stage-index="0" aria-pressed="true">
+                <div class="arch-node-head">
+                  <span class="arch-step tech-tag">01</span>
+                  <svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                  </svg>
+                </div>
+                <strong class="arch-name" data-i18n="how.pubNode1Title">Sensor</strong>
+                <span class="arch-meta" data-i18n="how.pubNode1Meta">Membaca perubahan sudut melalui magnet dan sensor AS5600.</span>
+              </button>
+              <div class="arch-arrow" aria-hidden="true">→</div>
+              <button type="button" class="arch-node" data-stage-index="1" aria-pressed="false">
+                <div class="arch-node-head">
+                  <span class="arch-step tech-tag">02</span>
+                  <svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="4" width="16" height="16" rx="2" />
+                    <rect x="9" y="9" width="6" height="6" />
+                    <path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2" />
+                  </svg>
+                </div>
+                <strong class="arch-name" data-i18n="how.pubNode2Title">Mikrokontroler</strong>
+                <span class="arch-meta" data-i18n="how.pubNode2Meta">Memproses hasil pembacaan sensor menggunakan ESP32.</span>
+              </button>
+              <div class="arch-arrow" aria-hidden="true">→</div>
+              <button type="button" class="arch-node" data-stage-index="2" aria-pressed="false">
+                <div class="arch-node-head">
+                  <span class="arch-step tech-tag">03</span>
+                  <svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+                    <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+                    <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+                    <circle cx="12" cy="20" r="1" />
+                  </svg>
+                </div>
+                <strong class="arch-name" data-i18n="how.pubNode3Title">Koneksi Data</strong>
+                <span class="arch-meta" data-i18n="how.pubNode3Meta">Mengirimkan data perangkat melalui jalur komunikasi yang digunakan.</span>
+              </button>
+              <div class="arch-arrow" aria-hidden="true">→</div>
+              <button type="button" class="arch-node" data-stage-index="3" aria-pressed="false">
+                <div class="arch-node-head">
+                  <span class="arch-step tech-tag">04</span>
+                  <svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                  </svg>
+                </div>
+                <strong class="arch-name" data-i18n="how.pubNode4Title">Dashboard Web</strong>
+                <span class="arch-meta" data-i18n="how.pubNode4Meta">Menampilkan hasil pembacaan dan informasi perangkat.</span>
+              </button>
+            </div>
+
+            <div class="stage-detail-panel" id="howStageDetailPanel" aria-live="polite" data-reveal data-reveal-delay="1">
+              <div class="stage-detail-top">
+                <div class="stage-detail-titles">
+                  <span class="stage-detail-hint" data-i18n="how.stageHint">Klik salah satu tahap pada diagram untuk meninjau peran dan status koneksinya.</span>
+                  <h3 id="howStageTitle" data-i18n="how.stage0Title">01 · Sensor Sudut Magnetik</h3>
+                </div>
+                <span class="stage-live-pill" id="howStageLiveStatus" data-state="offline" data-i18n="how.stageLiveOffline">Perangkat fisik belum terhubung (siaga)</span>
+              </div>
+              <p class="stage-detail-desc" id="howStageDesc" data-i18n="how.stage0Desc">Sensor AS5600 membaca sudut rotasi magnet pada poros tanpa kontak mekanis dengan resolusi 12-bit (rentang operasional perangkat 90°–180°; simulasi 0°–90°).</p>
+              <div class="stage-detail-foot">
+                <span class="stage-detail-spec mono-val" id="howStageSpec" data-i18n="how.stage0Spec">Sinyal I2C · HW: 90° Lurus–180° · Sim: 0°–90°</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TECHNICAL MODE DUAL-PATH FLOW DIAGRAM (Dark Precision Band) -->
+        <section class="page-band ground-inverse" data-audience-only="technical" aria-labelledby="howTechFlowHeading">
+          <div class="wrap">
+            <div class="section-heading-row">
+              <h2 id="howTechFlowHeading" data-i18n="how.techFlowHeading">Dua Jalur Arsitektur Komunikasi (Mode Teknis)</h2>
+              <p class="section-sub" data-i18n="how.techFlowSub">Satu firmware ESP32 terpadu melayani jalur cloud EMQX MQTT (Wi-Fi STA) dan jalur lokal HTTP Access Point (Wi-Fi SoftAP).</p>
+            </div>
+
+            <div class="tech-dual-flow">
+              <div class="flow-lane">
+                <span class="flow-lane-badge tech-tag" data-i18n="how.telemetryPathLabel">JALUR CLOUD / EMQX MQTT (WI-FI STA · TLS 8883)</span>
+                <div class="arch-flow" role="list">
+                  <div class="arch-node" role="listitem">
+                    <span class="arch-step tech-tag">I²C 0x36</span>
+                    <strong class="arch-name">AS5600</strong>
+                  </div>
+                  <div class="arch-arrow" aria-hidden="true">→</div>
+                  <div class="arch-node" role="listitem">
+                    <span class="arch-step tech-tag">GPIO 21/22 + 25–27</span>
+                    <strong class="arch-name">ESP32 + DRV8833</strong>
+                  </div>
+                  <div class="arch-arrow" aria-hidden="true">→</div>
+                  <div class="arch-node" role="listitem">
+                    <span class="arch-step tech-tag">TLS 8883</span>
+                    <strong class="arch-name">EMQX Cloud</strong>
+                  </div>
+                  <div class="arch-arrow" aria-hidden="true">→</div>
+                  <div class="arch-node" role="listitem">
+                    <span class="arch-step tech-tag">WSS 8084</span>
+                    <strong class="arch-name">Web HMI</strong>
+                  </div>
+                  <div class="arch-arrow" aria-hidden="true">↔</div>
+                  <div class="arch-node arch-node-highlight" role="listitem">
+                    <span class="arch-step tech-tag">Pages Function</span>
+                    <strong class="arch-name">POST /api/command</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flow-lane">
+                <span class="flow-lane-badge tech-tag" data-i18n="how.commandPathLabel">JALUR LOKAL / HTTP AP (WI-FI SOFTAP · PORT 80)</span>
+                <div class="arch-flow" role="list">
+                  <div class="arch-node" role="listitem">
+                    <span class="arch-step tech-tag">GPIO 18/19 · I²C</span>
+                    <strong class="arch-name">AS5600 + OLED</strong>
+                  </div>
+                  <div class="arch-arrow" aria-hidden="true">→</div>
+                  <div class="arch-node" role="listitem">
+                    <span class="arch-step tech-tag">Wi-Fi SoftAP</span>
+                    <strong class="arch-name">ESP32 "CPM Monitor"</strong>
+                  </div>
+                  <div class="arch-arrow" aria-hidden="true">→</div>
+                  <div class="arch-node" role="listitem">
+                    <span class="arch-step tech-tag">Port 80 (HTTP)</span>
+                    <strong class="arch-name">GET /data</strong>
+                  </div>
+                  <div class="arch-arrow" aria-hidden="true">↔</div>
+                  <div class="arch-node" role="listitem">
+                    <span class="arch-step tech-tag">HTTP POST</span>
+                    <strong class="arch-name">/toggle &amp; /calibrate</strong>
+                  </div>
+                  <div class="arch-arrow" aria-hidden="true">→</div>
+                  <div class="arch-node arch-node-highlight" role="listitem">
+                    <span class="arch-step tech-tag">Akses AP Lokal</span>
+                    <strong class="arch-name">Tanpa CORS HTTPS</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="flow-return-note tech-tag" data-i18n="how.oledSideNote">
+              Perangkat Lokal: OLED SSD1306 (128×64, I²C 0x3C), driver Motor DC DRV8833 (GPIO 25/26/27), tombol GPIO 18 (ON/OFF &amp; STOP Darurat) serta GPIO 19 (Kalibrasi 90° Lurus).
+            </p>
+          </div>
+        </section>
+
+        <!-- TECHNICAL MODE: Stages & Protocols -->
+        <section class="page-band ground-surface" data-audience-only="technical" aria-labelledby="howStepsHeading">
+          <div class="wrap">
+            <div class="section-heading-row">
+              <h2 id="howStepsHeading" data-i18n="how.stepsHeading">Tahapan Pemantauan Sudut</h2>
+            </div>
+            <div class="workflow-pipeline-4" data-reveal>
+              <article class="workflow-pipe-step">
+                <div class="workflow-pipe-node">
+                  <span class="panel-tag tech-tag" data-i18n="how.step1Badge">01 · Pengukuran Sudut</span>
+                </div>
+                <h3 data-i18n="how.step1Title">Pengukuran Sudut</h3>
+                <p data-i18n-public="how.step1TextPublic" data-i18n-technical="how.step1TextTech">
+                  Sensor membaca perubahan posisi magnet pada poros untuk memperoleh informasi perubahan sudut rotasi.
+                </p>
+              </article>
+              <article class="workflow-pipe-step">
+                <div class="workflow-pipe-node">
+                  <span class="panel-tag tech-tag" data-i18n="how.step2Badge">02 · Pemrosesan Data</span>
+                </div>
+                <h3 data-i18n="how.step2Title">Pemrosesan Data</h3>
+                <p data-i18n-public="how.step2TextPublic" data-i18n-technical="how.step2TextTech">
+                  Mikrokontroler memproses hasil pembacaan dan menyiapkan data untuk dikirim.
+                </p>
+              </article>
+              <article class="workflow-pipe-step">
+                <div class="workflow-pipe-node">
+                  <span class="panel-tag tech-tag" data-i18n="how.step3Badge">03 · Pengiriman Data</span>
+                </div>
+                <h3 data-i18n="how.step3Title">Pengiriman Data</h3>
+                <p data-i18n-public="how.step3TextPublic" data-i18n-technical="how.step3TextTech">
+                  Informasi dikirim melalui jaringan internet menuju sistem pemantauan.
+                </p>
+              </article>
+              <article class="workflow-pipe-step">
+                <div class="workflow-pipe-node">
+                  <span class="panel-tag tech-tag" data-i18n="how.step4Badge">04 · Visualisasi</span>
+                </div>
+                <h3 data-i18n="how.step4Title">Visualisasi</h3>
+                <p data-i18n-public="how.step4TextPublic" data-i18n-technical="how.step4TextTech">
+                  Dashboard menampilkan perubahan sudut, grafik, dan kondisi perangkat secara digital.
+                </p>
+              </article>
+            </div>
+
+            <div class="section-heading-row section-sub-block">
+              <h2 id="howProtoHeading" data-i18n="how.techProtoHeading">Detail Protokol &amp; Aliran Data (Mode Teknis)</h2>
+            </div>
+            <div class="workflow-ruled-grid" data-reveal>
+              <article class="workflow-ruled-item">
+                <h3 data-i18n="how.proto1Title">Komunikasi I²C</h3>
+                <p data-i18n="how.proto1Desc">Bus I²C 400 kHz pada ESP32 menghubungkan sensor magnetik AS5600 (0x36) dan layar OLED SSD1306 (0x3C) secara paralel dengan timeout bus 20 ms.</p>
+              </article>
+              <article class="workflow-ruled-item">
+                <h3 data-i18n="how.proto2Title">MQTT Publish / Subscribe</h3>
+                <p data-i18n="how.proto2Desc">Menggunakan 4 topic terpisah: knee-cpm/telemetry (aliran sudut 4 Hz), knee-cpm/status (status retained &amp; LWT), knee-cpm/command (perintah masuk), dan knee-cpm/ack (konfirmasi perangkat).</p>
+              </article>
+              <article class="workflow-ruled-item">
+                <h3 data-i18n="how.proto3Title">TLS (8883) &amp; WSS (8084)</h3>
+                <p data-i18n="how.proto3Desc">ESP32 memverifikasi server EMQX dengan DigiCert Global Root G2 pada port 8883. Browser memakai akun SUBSCRIBE-only pada WSS port 8084 tanpa kredensial publish atau secret di frontend.</p>
+              </article>
+              <article class="workflow-ruled-item">
+                <h3 data-i18n="how.proto4Title">Telemetry, Command &amp; ACK</h3>
+                <p data-i18n="how.proto4Desc">Payload telemetry berisi angle, cycles, duration, sensor_status, dan device_status. Perintah START/STOP dikirim ke POST /api/command (dilindungi Cloudflare Access) dan dikonfirmasi firmware via knee-cpm/ack (accepted/rejected/error).</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Conceptual Mechanical CPM Plates + Honest Scope -->
+        <section class="page-band ground-base" aria-labelledby="howCpmHeading">
+          <div class="wrap">
+            <div class="section-heading-row">
+              <h2 id="howCpmHeading" data-i18n="how.cpmHeading">Memahami Konsep Continuous Passive Motion (CPM)</h2>
+              <p class="section-sub" data-i18n="how.cpmDesc">
+                Continuous Passive Motion merupakan konsep mekanisme yang menggerakkan sendi secara pasif melalui gerakan fleksi dan ekstensi dalam rentang yang telah ditentukan.
+              </p>
+            </div>
+
+            <div class="cpm-motion-grid" data-reveal>
+              <article class="motion-plate">
+                <div class="motion-visual" aria-hidden="true">
+                  <svg aria-hidden="true" viewBox="0 0 210 124" fill="none">
+                    <line x1="16" y1="38" x2="192" y2="38" stroke="rgba(241,245,247,0.2)" stroke-dasharray="3 3" stroke-width="1.2" />
+                    <path d="M 96 38 L 154 38 A 58 58 0 0 1 96 96 Z" fill="rgba(46,196,182,0.16)" stroke="#2ec4b6" stroke-width="1.4" />
+                    <path d="M 142 50 A 48 48 0 0 1 110 84" stroke="#64e3d6" stroke-width="1.4" stroke-linecap="round" />
+                    <path d="M 114 79 L 107 85 L 116 88" stroke="#64e3d6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                    <!-- Anatomical Thigh & Flexed Shin Silhouettes -->
+                    <path d="M 18 24 C 46 25, 76 28, 94 31 C 102 32, 106 37, 102 45 C 80 48, 46 50, 18 49 Z" fill="rgba(143,163,173,0.24)" stroke="#8fa3ad" stroke-width="1.1" />
+                    <path d="M 88 38 C 88 60, 89 82, 91 96 C 95 103, 106 104, 114 103 L 114 96 C 107 95, 104 90, 103 74 L 104 38 Z" fill="rgba(46,196,182,0.24)" stroke="#2ec4b6" stroke-width="1.4" />
+                    <line x1="22" y1="38" x2="96" y2="38" stroke="#8fa3ad" stroke-width="2" stroke-linecap="round" />
+                    <line x1="96" y1="38" x2="96" y2="96" stroke="#2ec4b6" stroke-width="2.4" stroke-linecap="round" />
+                    <circle cx="96" cy="38" r="8" fill="#0f171b" stroke="#2ec4b6" stroke-width="2" />
+                    <circle cx="96" cy="38" r="2.8" fill="#64e3d6" />
+                    <text x="156" y="31" fill="#8296a0" font-family="IBM Plex Mono, monospace" font-size="10">90°</text>
+                    <text x="118" y="110" fill="#64e3d6" font-family="IBM Plex Mono, monospace" font-size="10">180°</text>
+                  </svg>
+                </div>
+                <div class="motion-copy">
+                  <span class="panel-tag tech-tag" data-i18n="how.flexionTag">Konsep · Fleksi</span>
+                  <h3 data-i18n="how.flexionTitle">Fleksi (Menekuk Lutut)</h3>
+                  <p class="motion-range tech-tag" data-i18n="how.flexionAngle">HW: 90° (Lurus) → 180° · Sim: 0° → 90°</p>
+                  <p data-i18n="how.flexionDesc">Gerakan menekuk sendi lutut secara bertahap dari posisi lurus (90° referensi perangkat / 0° simulasi) menuju sudut tekuk target.</p>
+                </div>
+              </article>
+
+              <article class="motion-plate">
+                <div class="motion-visual" aria-hidden="true">
+                  <svg aria-hidden="true" viewBox="0 0 210 124" fill="none">
+                    <line x1="96" y1="38" x2="96" y2="96" stroke="rgba(241,245,247,0.16)" stroke-dasharray="3 3" stroke-width="1.2" />
+                    <path d="M 96 38 L 146 38 A 50 50 0 0 1 114 84" stroke="rgba(52,211,153,0.42)" stroke-dasharray="3 3" stroke-width="1.5" />
+                    <path d="M 116 80 A 46 46 0 0 0 144 46" stroke="#34d399" stroke-width="1.4" stroke-linecap="round" />
+                    <path d="M 139 48 L 145 43 L 148 51" stroke="#34d399" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                    <!-- Anatomical Thigh & Straightened Shin Silhouettes -->
+                    <path d="M 18 24 C 46 25, 76 28, 94 31 C 102 32, 106 37, 102 45 C 80 48, 46 50, 18 49 Z" fill="rgba(143,163,173,0.24)" stroke="#8fa3ad" stroke-width="1.1" />
+                    <path d="M 98 30 C 128 32, 156 34, 178 35 C 185 30, 190 24, 192 18 C 196 19, 196 32, 194 42 C 192 48, 184 48, 174 46 C 148 50, 122 50, 98 47 Z" fill="rgba(52,211,153,0.2)" stroke="#34d399" stroke-width="1.4" />
+                    <line x1="22" y1="38" x2="96" y2="38" stroke="#8fa3ad" stroke-width="2" stroke-linecap="round" />
+                    <line x1="96" y1="38" x2="180" y2="38" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" />
+                    <circle cx="96" cy="38" r="8" fill="#0f171b" stroke="#34d399" stroke-width="2" />
+                    <circle cx="96" cy="38" r="2.8" fill="#34d399" />
+                    <text x="166" y="17" fill="#34d399" font-family="IBM Plex Mono, monospace" font-size="10">90°</text>
+                    <text x="86" y="110" fill="#8296a0" font-family="IBM Plex Mono, monospace" font-size="10">180°</text>
+                  </svg>
+                </div>
+                <div class="motion-copy">
+                  <span class="panel-tag tech-tag" data-i18n="how.extensionTag">Konsep · Ekstensi</span>
+                  <h3 data-i18n="how.extensionTitle">Ekstensi (Meluruskan Lutut)</h3>
+                  <p class="motion-range tech-tag" data-i18n="how.extensionAngle">HW: 180° → 90° (Lurus) · Sim: 90° → 0°</p>
+                  <p data-i18n="how.extensionDesc">Gerakan meluruskan kembali sendi lutut secara perlahan menuju posisi dasar lurus (90° pada perangkat / 0° pada simulasi).</p>
+                </div>
+              </article>
+            </div>
+
+            <aside class="safety-callout" data-reveal>
+              <h3 data-i18n="how.cpmHonestScopeTitle">Kondisi Prototipe Saat Ini</h3>
+              <p data-i18n="how.cpmHonestScopeBody">
+                Kendali closed-loop single-target Motor DC DRV8833 (90°–180°) telah diimplementasikan dan dikompilasi di firmware. Namun rangka mekanik, suplai daya motor, uji fisik end-to-end bersama Aly belum selesai, dan siklus CPM otomatis berulang belum diimplementasikan.
+              </p>
+            </aside>
+
+            <div class="page-bottom-actions">
+              <a href="#/monitoring" class="btn-clinical btn-primary-clinical" data-i18n="how.ctaMonitoring">Buka Pemantauan</a>
+              <a href="#/about" class="btn-clinical btn-secondary-clinical" data-i18n="how.ctaAbout">Tentang Proyek</a>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- =================================================================
+           PAGE 03 — PEMANTAUAN / MONITORING (Dark Instrument Workbench)
+           ================================================================= -->
+      <section id="page-monitoring" class="page-view page-view-monitoring ground-inverse" data-route="monitoring" aria-labelledby="monitoringTitle" hidden>
+        <div class="wrap workbench-shell">
+          <!-- Operational Mode & Live Status Strip -->
+          <div class="monitoring-toolbar">
+            <div class="monitoring-title-group">
+              <div class="monitoring-title-line">
+                <h1
+                  id="monitoringTitle"
+                  data-i18n-public="monitoring.pageTitlePublic"
+                  data-i18n-technical="monitoring.pageTitleTech"
+                >Pemantauan Sudut Gerak</h1>
+                <span class="state-tag" id="monitoringSourcePill" data-state="sim">DATA SIMULASI</span>
+              </div>
+              <p
+                class="monitoring-sub"
+                data-i18n-public="monitoring.pageSubtitlePublic"
+                data-i18n-technical="monitoring.pageSubtitleTech"
+              >
+                Amati perubahan sudut sensor dan kondisi sistem secara langsung. Gunakan Mode Simulasi untuk peragaan lokal.
+              </p>
+            </div>
+
+            <div class="header-controls">
+              <div class="mode-switch" role="group" aria-label="Pilih mode sumber data" data-i18n-aria="monitoring.modeAria">
+                <span class="seg-indicator" aria-hidden="true"></span>
+                <button type="button" class="mode-tab is-active" id="modeSimBtn" data-mode="simulation" aria-pressed="true">
+                  <span class="led-square led-amber" aria-hidden="true"></span>
+                  <span data-i18n="monitoring.modeSimLabel">Mode Simulasi</span>
+                </button>
+                <button type="button" class="mode-tab" id="modeMqttBtn" data-mode="mqtt" aria-pressed="false">
+                  <span class="led-square led-muted" id="modeMqttDot" aria-hidden="true"></span>
+                  <span data-i18n="monitoring.modeMqttLabel">Mode Perangkat</span>
+                </button>
+              </div>
+
+              <div class="header-telemetry-strip" aria-label="Indikator terpisah status sistem, monitoring, dan sensor" data-i18n-aria="monitoring.telemetryStripAria">
+                <div class="status-readout status-card" id="headerConnBadge" data-state="idle">
+                  <span class="status-card-label" data-i18n="monitoring.statusLabelSystem">SISTEM</span>
+                  <span class="status-card-value">
+                    <span class="led-square led-muted" id="headerConnDot" aria-hidden="true"></span>
+                    <span id="headerConnText">SIMULASI SIAGA</span>
+                  </span>
+                </div>
+                <div class="status-readout status-card" id="headerMonitoringBadge" data-state="idle">
+                  <span class="status-card-label" data-i18n="monitoring.statusLabelMonitoring">MONITORING</span>
+                  <span class="status-card-value">
+                    <span class="led-square led-muted" id="headerMonitoringDot" aria-hidden="true"></span>
+                    <span id="headerMonitoringText">SIMULASI</span>
+                  </span>
+                </div>
+                <div class="status-readout status-card" id="headerSensorBadge" data-state="ready">
+                  <span class="status-card-label" data-i18n="monitoring.statusLabelSensor">SENSOR</span>
+                  <span class="status-card-value">
+                    <span class="led-square led-teal" id="headerSensorDot" aria-hidden="true"></span>
+                    <span id="headerSensorText">SIMULASI</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Public Mode Collapsible Guide (closed by default so telemetry sits above fold) -->
+          <div class="public-guide-shell" data-audience-only="public">
+            <details class="public-monitoring-guide" id="publicMonitoringGuide" aria-labelledby="publicGuideHeading">
+              <summary class="public-guide-summary">
+                <span class="public-guide-summary-left">
+                  <span id="publicGuideHeading" class="panel-tag tech-tag" data-i18n="monitoring.publicGuideHeading">Panduan Membaca Tampilan</span>
+                  <span class="public-guide-summary-hint" data-i18n="monitoring.publicGuideHint">4 istilah utama layar</span>
+                </span>
+                <svg class="disclosure-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" />
+                </svg>
+              </summary>
+              <div class="public-guide-grid">
+                <div class="guide-item">
+                  <strong data-i18n="monitoring.guide1Term">Sudut Sensor</strong>: <span data-i18n="monitoring.guide1Desc">menunjukkan perubahan sudut yang dibaca sensor.</span>
+                </div>
+                <div class="guide-item">
+                  <strong data-i18n="monitoring.guide2Term">Grafik</strong>: <span data-i18n="monitoring.guide2Desc">memperlihatkan perubahan sudut dari waktu ke waktu.</span>
+                </div>
+                <div class="guide-item">
+                  <strong data-i18n="monitoring.guide3Term">Sumber Data</strong>: <span data-i18n="monitoring.guide3Desc">menunjukkan asal data yang sedang ditampilkan.</span>
+                </div>
+                <div class="guide-item">
+                  <strong data-i18n="monitoring.guide4Term">Status Sistem</strong>: <span data-i18n="monitoring.guide4Desc">menampilkan kondisi koneksi, monitoring, dan sensor.</span>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- Precision Instrument Workbench Grid (All DOM IDs preserved) -->
+          <div class="workbench-grid">
+            <!-- ZONE 1: Kinematics Hero, Monitoring ON/OFF & Movement Configuration -->
+            <section class="zone zone-kinematics" id="monitoringKinematicsZone" data-active-motion="false" aria-labelledby="heading-angle">
+              <div class="zone-bar">
+                <h2 id="heading-angle" data-i18n="monitoring.sensorAngleHeading">Pembacaan Sudut Sensor</h2>
+                <div class="zone-title-badges">
+                  <span class="state-tag" id="therapyStatusBadge" data-state="idle">IDLE</span>
+                  <span class="state-tag" id="motionPhaseBadge" data-state="idle">SIAGA</span>
+                </div>
+              </div>
+
+              <!-- Read-Only Imported Historical CSV Indicator Banner -->
+              <div class="imported-banner" id="importedDataBanner" hidden role="status" aria-live="polite">
+                <div class="imported-banner-copy">
+                  <strong data-i18n="monitoring.importedBannerTitle">DATA HISTORIS HASIL IMPOR (HANYA DIBACA)</strong>
+                  <p id="importedBannerSub"></p>
+                </div>
+                <button type="button" id="exitImportViewBtn" class="text-action-btn" data-i18n="monitoring.exitImportBtn">
+                  Kembali ke Data Langsung
+                </button>
+              </div>
+
+              <div class="kinematics-hero">
+                <div class="angle-summary-col">
+                  <div class="angle-display-block">
+                    <div class="angle-primary">
+                      <span class="angle-number" id="angleValue">0.0</span><span class="angle-deg">°</span>
+                    </div>
+                    <p class="angle-status-line" id="angleDescription">
+                      Mode Simulasi siap di posisi 0°. Tekan START untuk menjalankan peragaan grafik.
+                    </p>
+                  </div>
+
+                  <!-- Primary Measurement Metadata Strip -->
+                  <div class="angle-meta-strip">
+                    <div class="angle-meta-cell">
+                      <span class="angle-meta-k" data-i18n="monitoring.metaSourceLabel">Sumber Data</span>
+                      <span class="angle-meta-v" id="primaryDataSourceVal">Data Simulasi</span>
+                    </div>
+                    <div class="angle-meta-cell">
+                      <span class="angle-meta-k" data-i18n="monitoring.metaUpdatedLabel">Pembaruan Data Terakhir</span>
+                      <span class="angle-meta-v mono-val" id="primaryLastUpdatedVal">Data Tidak Tersedia</span>
+                    </div>
+                    <div class="angle-meta-cell" data-audience-only="technical">
+                      <span class="angle-meta-k" data-i18n="monitoring.metaCalibLabel">Kalibrasi</span>
+                      <span class="angle-meta-v" id="primaryCalibrationVal">Generator Simulasi Lokal</span>
+                    </div>
+                    <div class="angle-meta-cell" id="hwRawAngleMetaCell" data-audience-only="technical" hidden>
+                      <span class="angle-meta-k" data-i18n="monitoring.metaHwAngleLabel">Sudut Encoder AS5600</span>
+                      <span class="angle-meta-v mono-val" id="primaryHwAngleVal">90.0° HW</span>
+                    </div>
+                  </div>
+
+                  <!-- Linear ROM Scale Bar (0°–90° Simulasi / 90°–180° Hardware) -->
+                  <div class="rom-ruler" id="romRuler" aria-label="Skala rentang sudut 0 sampai 90 derajat">
+                    <div class="rom-track">
+                      <div class="rom-target-zone" id="romTargetZone"></div>
+                      <div class="rom-fill" id="romFillBar"></div>
+                      <div class="rom-marker" id="romThumb"></div>
+                    </div>
+                    <div class="rom-scale">
+                      <span id="romTick0">0°</span>
+                      <span id="romTick1">30°</span>
+                      <span id="romTick2">60°</span>
+                      <span id="romTick3">90°</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Calibrated Side-View Anatomical Knee Joint Goniometer SVG -->
+                <div class="goniometer-bay">
+                  <svg id="kneeSvg" class="knee-svg" viewBox="0 0 286 196" data-fault="false" data-has-data="true" role="img" aria-label="Diagram visualisasi sudut sensor dan anatomi kaki lutut CPM">
+                    <defs>
+                      <radialGradient id="goniometerVignette" cx="130" cy="52" r="128" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#2ec4b6" stop-opacity="0.08" />
+                        <stop offset="55%" stop-color="#2ec4b6" stop-opacity="0.025" />
+                        <stop offset="100%" stop-color="#0b1114" stop-opacity="0" />
+                      </radialGradient>
+                      <radialGradient id="goniometerBackdrop" cx="130" cy="52" r="116" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#2ec4b6" stop-opacity="0.09" />
+                        <stop offset="65%" stop-color="#2ec4b6" stop-opacity="0.03" />
+                        <stop offset="100%" stop-color="#2ec4b6" stop-opacity="0.01" />
+                      </radialGradient>
+                      <linearGradient id="activeTriGrad" x1="130" y1="52" x2="210" y2="128" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#2ec4b6" stop-opacity="0.07" />
+                        <stop offset="100%" stop-color="#64e3d6" stop-opacity="0.16" />
+                      </linearGradient>
+                      <linearGradient id="activeTriFaultGrad" x1="130" y1="52" x2="210" y2="128" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#f0747d" stop-opacity="0.09" />
+                        <stop offset="100%" stop-color="#f7a8ae" stop-opacity="0.18" />
+                      </linearGradient>
+                      <radialGradient id="activeSweepGrad" cx="130" cy="52" r="62" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#2ec4b6" stop-opacity="0.12" />
+                        <stop offset="62%" stop-color="#2ec4b6" stop-opacity="0.26" />
+                        <stop offset="100%" stop-color="#64e3d6" stop-opacity="0.38" />
+                      </radialGradient>
+                      <radialGradient id="activeSweepFaultGrad" cx="130" cy="52" r="62" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#f0747d" stop-opacity="0.14" />
+                        <stop offset="62%" stop-color="#f0747d" stop-opacity="0.28" />
+                        <stop offset="100%" stop-color="#f7a8ae" stop-opacity="0.40" />
+                      </radialGradient>
+                      <linearGradient id="femurLimbGrad" x1="10" y1="52" x2="145" y2="52" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#687d88" stop-opacity="0.04" />
+                        <stop offset="18%" stop-color="#5c727e" stop-opacity="0.30" />
+                        <stop offset="68%" stop-color="#3c505b" stop-opacity="0.48" />
+                        <stop offset="100%" stop-color="#273942" stop-opacity="0.72" />
+                      </linearGradient>
+                      <linearGradient id="tibiaLimbGrad" x1="115" y1="22" x2="242" y2="72" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#295257" stop-opacity="0.62" />
+                        <stop offset="52%" stop-color="#2ec4b6" stop-opacity="0.34" />
+                        <stop offset="86%" stop-color="#48b8ae" stop-opacity="0.42" />
+                        <stop offset="100%" stop-color="#21464b" stop-opacity="0.68" />
+                      </linearGradient>
+                      <linearGradient id="tibiaLimbFaultGrad" x1="115" y1="22" x2="242" y2="72" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#4a2026" stop-opacity="0.68" />
+                        <stop offset="55%" stop-color="#f0747d" stop-opacity="0.36" />
+                        <stop offset="100%" stop-color="#38181c" stop-opacity="0.72" />
+                      </linearGradient>
+                      <linearGradient id="tibiaGrad" x1="130" y1="52" x2="224" y2="146" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#2ec4b6" />
+                        <stop offset="60%" stop-color="#64e3d6" />
+                        <stop offset="100%" stop-color="#a8f0e8" />
+                      </linearGradient>
+                      <linearGradient id="tibiaFaultGrad" x1="130" y1="52" x2="224" y2="146" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#f0747d" />
+                        <stop offset="100%" stop-color="#f7b2b7" />
+                      </linearGradient>
+                    </defs>
+
+                    <g class="svg-layer-protractor">
+                      <circle cx="130" cy="52" r="126" class="svg-vignette" aria-hidden="true" />
+                      <path d="M 130 52 L 246 52 A 116 116 0 0 1 130 168 Z" class="svg-protractor-fill" aria-hidden="true" />
+                      <line x1="14" y1="52" x2="248" y2="52" class="svg-ref-line" />
+                      <line x1="130" y1="52" x2="130" y2="168" class="svg-ref-line-vert" aria-hidden="true" />
+                      <path id="rightAngleHint" d="M 130 65 L 143 65 L 143 52" class="svg-right-angle-hint" data-right-angle="false" aria-hidden="true" />
+                      <path d="M 246 52 A 116 116 0 0 1 130 168" class="svg-outer-arc" aria-hidden="true" />
+                      <g class="svg-outer-ticks" aria-hidden="true">
+                        <line x1="246" y1="52" x2="250" y2="52" />
+                        <line x1="230.5" y1="110" x2="234.8" y2="112.5" />
+                        <line x1="188" y1="152.5" x2="190.5" y2="156.8" />
+                        <line x1="130" y1="168" x2="130" y2="173" />
+                      </g>
+
+                      <path d="M 224 52 A 94 94 0 0 1 130 146" class="svg-protractor-arc" />
+                      <path d="M 200 52 A 70 70 0 0 1 130 122" class="svg-inner-arc" aria-hidden="true" />
+
+                      <g class="svg-tick-marks-minor" aria-hidden="true">
+                        <line x1="220.8" y1="76.3" x2="224.2" y2="77.2" />
+                        <line x1="196.5" y1="118.5" x2="198.9" y2="120.9" />
+                        <line x1="154.3" y1="142.8" x2="155.2" y2="146.2" />
+                      </g>
+                      <g class="svg-tick-marks" aria-hidden="true">
+                        <line x1="224" y1="52" x2="230" y2="52" />
+                        <line x1="211.4" y1="99" x2="216.6" y2="102" />
+                        <line x1="177" y1="133.4" x2="180" y2="138.6" />
+                        <line x1="130" y1="146" x2="130" y2="152" />
+                      </g>
+
+                      <path id="targetArcPath" d="" class="svg-target-arc" />
+                      <path id="activeTrianglePath" d="" class="svg-active-triangle" aria-hidden="true" />
+                      <path id="activeArcPath" d="" class="svg-active-arc" />
+                      <line id="activeRefRay" x1="130" y1="52" x2="224" y2="52" class="svg-active-ref-ray" aria-hidden="true" />
+
+                      <g class="svg-ticks">
+                        <text id="svgTick0" x="255" y="55.5" text-anchor="start">0°</text>
+                        <text id="svgTick1" x="239" y="118" text-anchor="start" class="svg-tick-sub">30°</text>
+                        <text id="svgTick2" x="194" y="168" text-anchor="start" class="svg-tick-sub">60°</text>
+                        <text id="svgTick3" x="130" y="186" text-anchor="middle">90°</text>
+                      </g>
+                    </g>
+
+                    <!-- Subtle Horizontal Supine Thigh Support Line -->
+                    <line x1="12" y1="79" x2="112" y2="79" class="svg-supine-plinth" aria-hidden="true" />
+
+                    <!-- Fixed Anatomical Upper Leg / Thigh (Horizontal Reference at 0°) -->
+                    <g class="svg-layer-femur" aria-hidden="true">
+                      <path
+                        d="M 10 24.5 C 44 25, 82 29, 114 35.5 C 122 36.2, 128.5 34.4, 134.5 35.8 C 141.5 38.2, 145.5 44.5, 145.5 52 C 145.5 59.5, 140.5 66, 131.5 67.4 C 119 69, 94 71, 66 74 C 42 76.2, 24 76.8, 10 76.5 Z"
+                        class="svg-limb-femur"
+                      />
+                      <!-- Anterior Quadriceps + Suprapatellar Contour -->
+                      <path
+                        d="M 16 25.5 C 48 26.2, 84 30.2, 114 36.2 C 121.5 36.8, 127.5 35.2, 133.5 36.6"
+                        class="svg-limb-rim-femur"
+                      />
+                      <!-- Vastus Lateralis Anatomical Shade + Subtle Femur Shaft & Distal Condyle -->
+                      <path
+                        d="M 24 38.5 C 54 38.8, 86 41.2, 112 44.2"
+                        class="svg-muscle-contour"
+                      />
+                      <path
+                        d="M 18 49.2 L 116 49.5 C 122 49.5, 126.5 45.2, 132.5 46.2 C 136.5 47.4, 137.5 55.8, 132 58 C 126 59.4, 122 54.4, 116 54.4 L 18 54.2"
+                        class="svg-bone-hint"
+                      />
+                      <!-- Subtle Patella (Kneecap) Crescent -->
+                      <path
+                        d="M 132 37.6 C 136.5 38.6, 139.2 42.2, 139.2 46.8"
+                        class="svg-patella-hint"
+                      />
+                      <line x1="18" y1="52" x2="130" y2="52" class="svg-femur-axis" />
+                    </g>
+
+                    <!-- Rotating Anatomical Lower Leg (Calf/Shin) + Foot around Knee Pivot (130, 52) -->
+                    <g id="tibiaRig" transform="rotate(0 130 52)" aria-hidden="true">
+                      <!-- Continuous Lateral Silhouette: Knee Articular Cap -> Tibial Crest -> Dorsum & Toes -> Sole & Heel -> Achilles & Gastrocnemius -->
+                      <path
+                        d="M 126 36.8 C 133 36.5, 139 37.8, 145 39.2 C 169 41.2, 194 43.2, 213 44.5 C 218 44.8, 222 41.8, 226 35.5 C 229.5 29.5, 231.8 20.5, 233.6 15.2 C 234.8 12.6, 238.4 13.0, 239.6 16.0 C 241.0 20.8, 240.8 28.5, 239.6 38.0 C 239.0 43.8, 240.6 50.8, 240.6 56.8 C 240.6 60.8, 238.0 63.0, 233.2 62.6 C 228.5 62.2, 224.2 59.4, 218.5 59.2 C 210.5 59.2, 200 63.5, 188 68.0 C 175 72.2, 160 72.2, 148 68.8 C 140.5 66.8, 134 66.4, 126.5 67.2 C 120.2 67.2, 115 60.5, 114.6 52.0 C 114.6 43.5, 119.5 37.2, 126 36.8 Z"
+                        class="svg-limb-tibia"
+                      />
+                      <!-- Anterior Shin -> Instep -> Toe Ridge Rim -->
+                      <path
+                        d="M 142 39.4 C 168 41.2, 194 43.2, 213 44.5 C 219 44.6, 223 41.5, 226.5 35.5 C 229.8 29.8, 232.0 20.8, 233.8 15.8"
+                        class="svg-limb-rim"
+                      />
+                      <!-- Posterior Gastrocnemius Muscle Belly Shade & Achilles Tendon Contour -->
+                      <path
+                        d="M 146 61.5 C 160 66.2, 176 66.2, 192 60.5 C 202 57.2, 212 56.2, 221 56.5"
+                        class="svg-muscle-contour"
+                      />
+                      <!-- Subtle Anatomical Tibia/Fibula Shaft + Ankle Malleolus -->
+                      <path
+                        d="M 138 48.2 L 216 49.8 C 220 49.8, 223.8 48.8, 225.2 51.8 C 226.0 54.4, 222.2 55.8, 217.5 54.6 L 138 55.2 Z"
+                        class="svg-bone-hint"
+                      />
+                      <circle cx="224" cy="52" r="3.4" class="svg-malleolus-hint" />
+                      <!-- Subtle Plantar Arch & Toe Separation Detail -->
+                      <path
+                        d="M 237.2 21.5 C 236.6 28.5, 236.6 38.5, 237.4 48.5"
+                        class="svg-foot-crease"
+                      />
+                    </g>
+
+                    <!-- Live Vector Tibia Centerline & Ankle Marker -->
+                    <line id="tibiaGlow" x1="130" y1="52" x2="224" y2="52" class="svg-tibia-track" />
+                    <line id="tibiaArm" x1="130" y1="52" x2="224" y2="52" class="svg-tibia" />
+                    <circle id="ankleJoint" cx="224" cy="52" r="4" class="svg-ankle" />
+
+                    <!-- Clean Knee Joint Goniometer Pivot Ring -->
+                    <g class="svg-layer-hub" aria-hidden="true">
+                      <circle cx="130" cy="52" r="11.5" class="svg-pivot-bezel" />
+                      <circle cx="130" cy="52" r="7.5" class="svg-pivot-ring" />
+                      <g id="hingeRotor" transform="rotate(0 130 52)">
+                        <line x1="130" y1="52" x2="137.2" y2="52" class="svg-rotor-pointer" />
+                        <circle cx="137.6" cy="52" r="1.5" class="svg-rotor-dot" />
+                      </g>
+                      <circle cx="130" cy="52" r="2.8" class="svg-pivot-core" />
+                    </g>
+
+                    <!-- Non-Colliding In-Diagram Angle Indicator Badge -->
+                    <g id="svgAngleBadge" class="svg-angle-badge" aria-hidden="true">
+                      <rect x="8" y="134" width="94" height="48" rx="4" class="svg-angle-badge-bg" />
+                      <text x="16" y="148" class="svg-angle-badge-k" data-i18n="monitoring.svgBadgeLabel">SUDUT LUTUT</text>
+                      <text id="svgAngleValue" x="16" y="166" class="svg-angle-badge-v">0.0°</text>
+                      <text id="svgPoseLabel" x="16" y="177" class="svg-angle-badge-pose">Lurus</text>
+                    </g>
+                  </svg>
+                  <div class="goniometer-meta">
+                    <span class="tech-tag" data-audience-only="technical">AS5600 · I²C 0x36</span>
+                    <span data-audience-only="public">AS5600</span>
+                    <span id="goniometerVelocityVal" class="goniometer-velocity mono-val" title="Kecepatan sudut sesaat (°/detik)" data-i18n-title="monitoring.velocityTitle">-- °/s</span>
+                    <span id="targetRangeLabel">TARGET: 0°–90°</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Primary Operation Controls (Placed directly below Hero + Goniometer for zero-scroll operation) -->
+              <div class="actuator-bar" id="actuatorControlsBar" role="group" aria-label="Kontrol simulasi atau perangkat" data-i18n-aria="monitoring.controlsAria">
+                <button type="button" id="startBtn" class="actuator-btn actuator-start">
+                  <svg class="actuator-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4.2 2.8L12.6 8L4.2 13.2V2.8Z" fill="currentColor" />
+                  </svg>
+                  <span data-i18n="monitoring.startLabel">START</span>
+                </button>
+                <button type="button" id="pauseResumeBtn" class="actuator-btn actuator-pause" disabled>
+                  <svg class="actuator-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <rect x="3.5" y="3" width="3" height="10" rx="0.8" />
+                    <rect x="9.5" y="3" width="3" height="10" rx="0.8" />
+                  </svg>
+                  <span id="pauseResumeLabel" data-i18n="monitoring.pauseLabel">PAUSE</span>
+                </button>
+                <button type="button" id="stopBtn" class="actuator-btn actuator-stop" disabled>
+                  <svg class="actuator-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <rect x="3.2" y="3.2" width="9.6" height="9.6" rx="1.5" />
+                  </svg>
+                  <span data-i18n="monitoring.stopLabel">STOP</span>
+                </button>
+                <button type="button" id="resetPositionBtn" class="actuator-btn actuator-reset-pos" hidden title="Kembalikan mekanisme ke posisi lurus 90° hardware tanpa mereset kalibrasi" data-i18n-title="monitoring.resetPosTitle">
+                  <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 8h10" />
+                    <path d="M7.5 3.5L3 8l4.5 4.5" />
+                    <path d="M14 3.5v9" />
+                  </svg>
+                  <span data-i18n="monitoring.resetPosLabel">RESET 90°</span>
+                </button>
+                <button type="button" id="resetBtn" class="actuator-btn actuator-reset" title="Reset sesi simulasi di browser" data-i18n-title="monitoring.resetTitle">
+                  <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2.5 5.8V2.6H5.7" />
+                    <path d="M2.9 5.5A5.8 5.8 0 1 1 2.4 9.5" />
+                  </svg>
+                  <span id="resetBtnLabel" data-i18n="monitoring.resetLabel">RESET</span>
+                </button>
+              </div>
+
+              <!-- Cycle Speed Selection (Sim) / Integrated CPM & Manual Control (Hardware) -->
+              <div class="control-parameters control-parameters-compact" id="simControlsRow">
+                <div class="speed-group" id="simSpeedGroup">
+                  <span class="control-label" data-i18n="monitoring.speedLabel">Kecepatan Siklus</span>
+                  <div class="speed-selector" id="speedSelector" role="group" aria-label="Pilih kecepatan siklus" data-i18n-aria="monitoring.speedAria">
+                    <span class="seg-indicator" aria-hidden="true"></span>
+                    <button type="button" class="speed-btn" data-speed="12" aria-pressed="false" data-i18n="monitoring.speedSlow">Lambat (12s)</button>
+                    <button type="button" class="speed-btn is-selected" data-speed="8" aria-pressed="true" data-i18n="monitoring.speedNormal">Normal (8s)</button>
+                    <button type="button" class="speed-btn" data-speed="5" aria-pressed="false" data-i18n="monitoring.speedFast">Cepat (5s)</button>
+                  </div>
+                </div>
+                <div class="slider-group slider-group-integrated" id="hwTargetGroup" hidden>
+                  <div class="hw-mode-head">
+                    <span class="control-label" data-i18n="monitoring.hwSubModeLabel">Mode Terapi Aktuator</span>
+                    <div class="transport-switch hw-mode-switch-3" id="hwModeSwitch" role="group" aria-label="Pilih mode terapi perangkat" data-i18n-aria="monitoring.hwSubModeAria">
+                      <span class="seg-indicator" aria-hidden="true"></span>
+                      <button type="button" class="transport-btn is-active" id="hwModeCpmBtn" data-hw-mode="cpm" aria-pressed="true" data-i18n="monitoring.hwSubModeCpm">
+                        Siklus CPM Otomatis
+                      </button>
+                      <button type="button" class="transport-btn" id="hwModeManualBtn" data-hw-mode="manual" aria-pressed="false" data-i18n="monitoring.hwSubModeManual">
+                        Target Tunggal
+                      </button>
+                      <button type="button" class="transport-btn" id="hwModeSoftFlexBtn" data-hw-mode="soft_flex" aria-pressed="false" data-i18n="monitoring.hwSubModeSoftFlex">
+                        Soft Flexing
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Hardware CPM Auto Cycle Parameters (Clinical 0-90° -> Internal 90-180° HW) -->
+                  <div class="hw-cpm-fields-panel" id="hwCpmFieldsPanel">
+                    <div class="hw-cpm-grid">
+                      <div class="config-field">
+                        <label class="config-field-label" for="hwCpmMinInput" data-i18n="monitoring.hwCpmMinLabel">Min Fleksi (°)</label>
+                        <div class="input-with-hw">
+                          <input type="number" id="hwCpmMinInput" class="config-input" min="0" max="89" step="1" value="0">
+                          <span class="hw-equiv-badge mono-val" id="hwCpmMinEquiv">90° HW</span>
+                        </div>
+                      </div>
+                      <div class="config-field">
+                        <label class="config-field-label" for="hwCpmMaxInput" data-i18n="monitoring.hwCpmMaxLabel">Maks Fleksi (°)</label>
+                        <div class="input-with-hw">
+                          <input type="number" id="hwCpmMaxInput" class="config-input" min="1" max="90" step="1" value="60">
+                          <span class="hw-equiv-badge mono-val" id="hwCpmMaxEquiv">150° HW</span>
+                        </div>
+                      </div>
+                      <div class="config-field">
+                        <label class="config-field-label" for="hwCpmCyclesInput" data-i18n="monitoring.hwCpmCyclesLabel">Target Siklus</label>
+                        <input type="number" id="hwCpmCyclesInput" class="config-input" min="1" max="500" step="1" value="10">
+                      </div>
+                      <div class="config-field">
+                        <label class="config-field-label" for="hwCpmDurationMinInput" data-i18n="monitoring.hwCpmDurationLabel">Timer (menit, 0=Off)</label>
+                        <input type="number" id="hwCpmDurationMinInput" class="config-input" min="0" max="60" step="1" value="0">
+                      </div>
+                      <div class="config-field">
+                        <label class="config-field-label" for="hwCpmFlexPauseInput" data-i18n="monitoring.hwCpmFlexPauseLabel">Jeda Fleksi (dtk)</label>
+                        <input type="number" id="hwCpmFlexPauseInput" class="config-input" min="0" max="30" step="1" value="0">
+                      </div>
+                      <div class="config-field">
+                        <label class="config-field-label" for="hwCpmExtPauseInput" data-i18n="monitoring.hwCpmExtPauseLabel">Jeda Ekstensi (dtk)</label>
+                        <input type="number" id="hwCpmExtPauseInput" class="config-input" min="0" max="30" step="1" value="0">
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Hardware Manual Single-Target Parameters (Internal 90-180° + Clinical Equiv) -->
+                  <div class="hw-manual-fields-panel" id="hwManualFieldsPanel" hidden>
+                    <div class="slider-header">
+                      <label for="hwTargetInput" data-i18n="monitoring.hwTargetLabel">Target Sudut Motor (90°–180°)</label>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <input
+                          type="number"
+                          id="hwTargetInput"
+                          class="config-input"
+                          min="90"
+                          max="180"
+                          step="1"
+                          value="120"
+                          style="width:76px;min-height:32px;padding:4px 8px;text-align:right;"
+                          aria-label="Target sudut motor dalam derajat (90 sampai 180)"
+                          data-i18n-aria="monitoring.hwTargetAria"
+                        >
+                        <output id="hwTargetReadout" for="hwTargetSlider" class="target-readout">120°</output>
+                        <span class="hw-equiv-badge mono-val" id="hwTargetClinicalBadge">30° Klinis</span>
+                      </div>
+                    </div>
+                    <input
+                      type="range"
+                      id="hwTargetSlider"
+                      class="precision-slider"
+                      min="90"
+                      max="180"
+                      step="1"
+                      value="120"
+                      aria-label="Geser target sudut motor 90 sampai 180 derajat"
+                      data-i18n-aria="monitoring.hwTargetAria"
+                    >
+                    <div class="slider-ticks" aria-hidden="true">
+                      <span>90° (0°)</span>
+                      <span>120° (30°)</span>
+                      <span>150° (60°)</span>
+                      <span>180° (90°)</span>
+                    </div>
+                  </div>
+
+                  <!-- Hardware Tab 3: Soft Flexing Stepwise Unidirectional Parameters -->
+                  <div class="hw-soft-flex-panel" id="hwSoftFlexFieldsPanel" hidden>
+                    <div class="soft-flex-dir-row">
+                      <span class="config-field-label" data-i18n="monitoring.softFlexDirLabel">Arah Soft Flexing (Satu Arah Bertahap)</span>
+                      <div class="transport-switch soft-flex-dir-switch" id="softFlexDirSwitch" role="group" aria-label="Pilih arah gerakan Soft Flexing" data-i18n-aria="monitoring.softFlexDirAria">
+                        <span class="seg-indicator" aria-hidden="true"></span>
+                        <button type="button" class="transport-btn is-active" id="softFlexDirDescBtn" data-soft-dir="desc" aria-pressed="true" data-i18n="monitoring.softFlexDirDesc">
+                          Extension → Flexion (180° → 90°)
+                        </button>
+                        <button type="button" class="transport-btn" id="softFlexDirAscBtn" data-soft-dir="asc" aria-pressed="false" data-i18n="monitoring.softFlexDirAsc">
+                          Flexion → Extension (90° → 180°)
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="hw-cpm-grid hw-soft-grid">
+                      <div class="config-field">
+                        <label class="config-field-label" for="hwSoftStartInput" data-i18n="monitoring.softFlexStartLabel">Sudut Awal (90°–180°)</label>
+                        <div class="input-with-hw">
+                          <input type="number" id="hwSoftStartInput" class="config-input" min="90" max="180" step="1" value="180">
+                          <span class="hw-equiv-badge mono-val" id="hwSoftStartClin">90° Klinis</span>
+                        </div>
+                      </div>
+                      <div class="config-field">
+                        <label class="config-field-label" for="hwSoftEndInput" data-i18n="monitoring.softFlexEndLabel">Sudut Akhir (90°–180°)</label>
+                        <div class="input-with-hw">
+                          <input type="number" id="hwSoftEndInput" class="config-input" min="90" max="180" step="1" value="90">
+                          <span class="hw-equiv-badge mono-val" id="hwSoftEndClin">0° Klinis</span>
+                        </div>
+                      </div>
+                      <div class="config-field">
+                        <label class="config-field-label" for="hwSoftStepInput" data-i18n="monitoring.softFlexStepLabel">Step Angle (1°–90°)</label>
+                        <input type="number" id="hwSoftStepInput" class="config-input" min="1" max="90" step="1" value="10">
+                      </div>
+                      <div class="config-field">
+                        <label class="config-field-label" for="hwSoftPauseInput" data-i18n="monitoring.softFlexPauseLabel">Pause Tiap Tahap (0–60s)</label>
+                        <input type="number" id="hwSoftPauseInput" class="config-input" min="0" max="60" step="1" value="3">
+                      </div>
+                    </div>
+
+                    <p class="config-hw-note mono-val" id="hwSoftSequencePreview">
+                      Urutan tahap: 180° → 170° → 160° → ... → 90° (10 tahap · jeda 3 dtk)
+                    </p>
+                  </div>
+
+                  <!-- Shared PWM Speed Scaling (60% - 100%) -->
+                  <div class="hw-speed-panel" id="hwSpeedPanel">
+                    <div class="slider-header">
+                      <label for="hwSpeedSlider" data-i18n="monitoring.hwSpeedLabel">Kecepatan Motor PWM (60%–100%)</label>
+                      <output id="hwSpeedReadout" for="hwSpeedSlider" class="target-readout">100%</output>
+                    </div>
+                    <input
+                      type="range"
+                      id="hwSpeedSlider"
+                      class="precision-slider"
+                      min="60"
+                      max="100"
+                      step="5"
+                      value="100"
+                      aria-label="Atur skala kecepatan PWM motor DRV8833 dari 60 hingga 100 persen"
+                      data-i18n-aria="monitoring.hwSpeedAria"
+                    >
+                    <div class="inline-alert-box" id="hwSpeedWarnNote" data-level="warn" data-i18n="monitoring.hwSpeedWarnNote">
+                      Catatan teknis: Skala PWM DRV8833 (60%–100%, 20 kHz) tersedia di firmware, tetapi respons kecepatan &amp; torsi di bawah beban mekanik belum divalidasi secara fisik (default aman: 100%).
+                    </div>
+                  </div>
+
+                  <div class="inline-alert-box" id="hwTargetError" data-level="error" role="alert" hidden></div>
+                  <p class="config-hw-note" id="hwTargetSafetyNote" data-i18n="monitoring.hwTargetSafetyNote">
+                    Konversi sudut HMI 0°–90° klinis = 90°–180° internal AS5600. Firmware dual-core mempertahankan telemetry saat motor bergerak (pause hanya saat gangguan AS5600); tombol fisik GPIO18 tetap penghentian darurat utama.
+                  </p>
+                </div>
+              </div>
+
+              <!-- 3. Monitoring ON/OFF, Hardware Channel & Zero Calibration (Hardware Mode) -->
+              <div class="hw-control-panel" id="hwMonitoringControlBar" hidden>
+                <div class="hw-control-head">
+                  <span class="control-label" data-i18n="monitoring.hwControlHeading">Kontrol Monitoring &amp; Koneksi Perangkat</span>
+                  <div class="transport-switch" id="hwTransportSwitch" role="group" aria-label="Pilih jalur koneksi perangkat" data-i18n-aria="monitoring.hwTransportAria">
+                    <span class="seg-indicator" aria-hidden="true"></span>
+                    <button type="button" class="transport-btn is-active" id="hwTransportMqttBtn" data-transport="mqtt" aria-pressed="true" data-i18n="monitoring.hwTransportMqttLabel">
+                      EMQX Cloud (MQTT)
+                    </button>
+                    <button type="button" class="transport-btn" id="hwTransportHttpBtn" data-transport="local_http" aria-pressed="false" data-i18n="monitoring.hwTransportHttpLabel">
+                      ESP32 Lokal (HTTP AP)
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Local ESP32 HTTP AP Endpoint Configuration -->
+                <div class="local-http-box" id="localHttpConfigRow" hidden>
+                  <label class="config-field-label" for="localHttpUrlInput" data-i18n="monitoring.localHttpUrlLabel">Alamat HTTP ESP32 Lokal</label>
+                  <div class="local-http-row">
+                    <input
+                      type="url"
+                      id="localHttpUrlInput"
+                      class="local-http-input"
+                      value="http://192.168.4.1"
+                      placeholder="http://192.168.4.1"
+                      aria-label="Masukkan alamat HTTP lokal ESP32"
+                      data-i18n-aria="monitoring.localHttpUrlAria"
+                    >
+                    <button type="button" id="localHttpConnectBtn" class="text-action-btn local-http-btn" data-i18n="monitoring.localHttpConnectBtn">
+                      Hubungkan
+                    </button>
+                  </div>
+                  <p
+                    class="local-http-hint"
+                    data-i18n-public="monitoring.localHttpHintPublic"
+                    data-i18n-technical="monitoring.localHttpHintTech"
+                  >
+                    Hubungkan Wi-Fi perangkat Anda ke Access Point "CPM Monitor" untuk membaca data dan mengontrol monitoring perangkat lokal.
+                  </p>
+                  <div class="inline-alert-box" id="localHttpMixedContentWarn" data-level="warn" hidden></div>
+                  <div class="inline-alert-box" id="localHttpCorsNote" data-audience-only="technical" data-level="info" hidden data-i18n="monitoring.localHttpCorsNote"></div>
+                </div>
+
+                <!-- Prominent Monitoring ON/OFF Switch & Zero Calibration -->
+                <div class="monitoring-toggle-row" id="localHttpMonitoringRow">
+                  <div class="monitoring-switch-copy">
+                    <span class="monitoring-switch-title" data-i18n="monitoring.monitoringToggleTitle">Monitoring Perangkat</span>
+                    <span
+                      class="monitoring-switch-hint"
+                      data-i18n-public="monitoring.monitoringToggleHintPublic"
+                      data-i18n-technical="monitoring.monitoringToggleHintTech"
+                    >
+                      Pantau dan ubah status monitoring melalui website. Status juga mengikuti perubahan dari tombol perangkat.
+                    </span>
+                  </div>
+                  <div class="monitoring-switch-actions">
+                    <button
+                      type="button"
+                      id="monitoringToggleBtn"
+                      class="monitoring-switch-btn"
+                      role="switch"
+                      aria-checked="false"
+                      data-state="off"
+                      aria-label="Aktifkan atau nonaktifkan monitoring pada perangkat"
+                      data-i18n-aria="monitoring.monitoringToggleAria"
+                    >
+                      <span class="switch-track" aria-hidden="true">
+                        <span class="switch-thumb"></span>
+                      </span>
+                      <span class="switch-state-label" id="monitoringToggleStateText">OFF</span>
+                    </button>
+                    <button type="button" id="calibrateZeroBtn" class="calibrate-btn" data-i18n="monitoring.calibrateZeroBtn">
+                      Kalibrasi 90° (Lurus)
+                    </button>
+                  </div>
+                </div>
+
+                <div class="inline-alert-box" id="monitoringControlAlert" data-level="info" role="status" aria-live="polite" hidden></div>
+              </div>
+
+              <!-- Public Mode + EMQX Read-Only Notice -->
+              <div class="public-readonly-bay" id="publicMqttReadOnlyNote" hidden aria-live="polite">
+                <p data-i18n="monitoring.publicMqttReadOnlyNotice">
+                  Kendali perintah jarak jauh EMQX Cloud hanya tersedia di Mode Teknis. Alihkan ke Mode Teknis untuk kendali operator, atau pilih jalur ESP32 Lokal (HTTP AP) untuk mengontrol perangkat secara langsung.
+                </p>
+              </div>
+
+              <div class="command-ack-bay" id="mqttCommandPanel" hidden aria-live="polite">
+                <div class="command-ack-head">
+                  <span class="command-ack-title">
+                    <span data-i18n="monitoring.cmdPanelTitlePrefix">PERINTAH (</span><span class="tech-tag">/api/command</span><span data-i18n="monitoring.cmdPanelTitleSuffix">) &amp; ACK MQTT</span>
+                  </span>
+                  <span class="state-tag" id="mqttCmdBadge" data-state="idle">SIAP</span>
+                </div>
+                <p class="command-ack-msg" id="mqttCmdMessage">
+                  Hubungkan ke broker MQTT untuk mengirim perintah START atau STOP.
+                </p>
+              </div>
+
+              <p class="operator-access-note" id="operatorAccessNote" hidden data-i18n="monitoring.operatorAccessNotice">
+                Pengiriman START/PAUSE/RESUME/STOP via POST /api/command dilindungi autentikasi Cloudflare Access (CPM otomatis &amp; target tunggal 90°–180° DRV8833). Telemetry aktif pada Core 0 saat motor bergerak di Core 1; tombol fisik GPIO18 tetap menjadi penghentian darurat utama.
+              </p>
+
+              <!-- 4. Collapsible Movement Configuration / Pengaturan Gerakan (Simulation Mode ROM + Pauses + Timer) -->
+              <details class="movement-config-disclosure" id="movementConfigDisclosure">
+                <summary class="movement-config-summary">
+                  <span class="movement-summary-title-group">
+                    <span data-i18n="monitoring.movementConfigHeading">Pengaturan Gerakan</span>
+                    <span class="config-summary-pill" id="movementConfigSummary">Rentang 0°–90° · Target 20 siklus</span>
+                  </span>
+                  <svg class="disclosure-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 6l4 4 4-4" />
+                  </svg>
+                </summary>
+
+                <div class="movement-config-panel" id="movementConfigSection" aria-labelledby="movementConfigHeading">
+                  <div class="movement-config-head">
+                    <h3 id="movementConfigHeading" data-i18n="monitoring.movementConfigHeading">Pengaturan Gerakan</h3>
+                    <span class="state-tag" id="movementConfigSyncBadge" data-state="sim" data-i18n="monitoring.movementSyncSimBadge">Aktif di Simulasi</span>
+                  </div>
+                  <p class="config-hw-note" data-i18n="monitoring.movementConfigDesc">
+                    Atur rentang sudut 0°–90° dan target siklus. Klik Terapkan Pengaturan setelah mengubah kolom angka.
+                  </p>
+
+                  <div class="movement-inputs-grid">
+                    <div class="config-field">
+                      <label class="config-field-label" for="minAngleInput" data-i18n="monitoring.minAngleLabel">Sudut Minimum (°)</label>
+                      <input type="number" id="minAngleInput" class="config-input" min="0" max="90" step="0.1" value="0">
+                      <span class="config-field-hint" data-i18n="monitoring.minAngleHint">0°–90° (0° = lutut lurus)</span>
+                    </div>
+                    <div class="config-field">
+                      <label class="config-field-label" for="maxAngleInput" data-i18n="monitoring.maxAngleLabel">Sudut Maksimum (°)</label>
+                      <input type="number" id="maxAngleInput" class="config-input" min="0" max="90" step="0.1" value="90">
+                      <span class="config-field-hint" data-i18n="monitoring.maxAngleHint">0°–90° (90° = lutut menekuk)</span>
+                    </div>
+                    <div class="config-field">
+                      <label class="config-field-label" for="targetCycleInput" data-i18n="monitoring.targetCycleLabel">Target Siklus</label>
+                      <input type="number" id="targetCycleInput" class="config-input" min="1" max="500" step="1" value="20">
+                      <span class="config-field-hint" data-i18n="monitoring.targetCycleHint">Bilangan bulat positif (1–500)</span>
+                    </div>
+                    <div class="config-field">
+                      <label class="config-field-label" for="simFlexPauseInput" data-i18n="monitoring.simFlexPauseLabel">Jeda Fleksi (0–30s)</label>
+                      <input type="number" id="simFlexPauseInput" class="config-input" min="0" max="30" step="1" value="0">
+                      <span class="config-field-hint" data-i18n="monitoring.simPauseHint">Tahan di puncak fleksi</span>
+                    </div>
+                    <div class="config-field">
+                      <label class="config-field-label" for="simExtPauseInput" data-i18n="monitoring.simExtPauseLabel">Jeda Ekstensi (0–30s)</label>
+                      <input type="number" id="simExtPauseInput" class="config-input" min="0" max="30" step="1" value="0">
+                      <span class="config-field-hint" data-i18n="monitoring.simPauseHint2">Tahan di posisi lurus</span>
+                    </div>
+                    <div class="config-field">
+                      <label class="config-field-label" for="simDurationMinInput" data-i18n="monitoring.simDurationLabel">Timer Sesi (menit, 0=Off)</label>
+                      <input type="number" id="simDurationMinInput" class="config-input" min="0" max="60" step="1" value="0">
+                      <span class="config-field-hint" data-i18n="monitoring.simDurationHint">Batas waktu aktif terapi</span>
+                    </div>
+                  </div>
+
+                  <!-- Synchronized Visual Slider for Maximum Angle -->
+                  <div class="slider-group slider-group-integrated">
+                    <div class="slider-header">
+                      <label for="targetAngleSlider" id="targetAngleSliderLabel" data-i18n="monitoring.sliderLabel">Geser Cepat Sudut Maksimum (Simulasi)</label>
+                      <output id="targetAngleReadout" for="targetAngleSlider" class="target-readout">90°</output>
+                    </div>
+                    <input
+                      type="range"
+                      id="targetAngleSlider"
+                      class="precision-slider"
+                      min="0"
+                      max="90"
+                      step="1"
+                      value="90"
+                      aria-label="Target sudut maksimum dalam derajat"
+                      data-i18n-aria="monitoring.sliderAria"
+                    >
+                    <div class="slider-ticks" aria-hidden="true">
+                      <span>0°</span>
+                      <span>30°</span>
+                      <span>60°</span>
+                      <span>90°</span>
+                    </div>
+                  </div>
+
+                  <div class="config-actions-row">
+                    <button type="button" id="applyMovementConfigBtn" class="text-action-btn config-apply-btn" data-i18n="monitoring.applyConfigBtn">
+                      Terapkan Pengaturan
+                    </button>
+                  </div>
+
+                  <div class="inline-alert-box" id="movementConfigError" data-level="error" role="alert" hidden></div>
+                  <p
+                    class="config-hw-note"
+                    id="movementConfigHwNote"
+                    hidden
+                    data-i18n-public="monitoring.configHwNotePublic"
+                    data-i18n-technical="monitoring.configHwNoteTech"
+                  >
+                    Pengaturan rentang min/maks &amp; siklus hanya aktif di Mode Simulasi; Mode Perangkat memakai target tunggal 90°–180° (Motor DC DRV8833).
+                  </p>
+                </div>
+              </details>
+            </section>
+
+            <!-- ZONE 2: Real-Time Angle Graph -->
+            <section class="zone zone-waveform" aria-labelledby="heading-chart">
+              <div class="zone-bar">
+                <div class="zone-title-wrap">
+                  <div class="zone-title-badges">
+                    <h2 id="heading-chart" class="heading-with-icon">
+                      <svg class="lucide-icon lucide-icon-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                      </svg>
+                      <span data-i18n="monitoring.chartHeading">Grafik Perubahan Sudut</span>
+                    </h2>
+                    <span class="state-tag" id="chartHistoryPill" data-state="waiting" hidden data-i18n="monitoring.importedChartPill">DATA HISTORIS IMPOR</span>
+                  </div>
+                  <p class="zone-sub" id="chartSubtitle">Jendela 30 detik terakhir · Data Simulasi (peragaan lokal)</p>
+                </div>
+                <div class="waveform-legend" aria-hidden="true">
+                  <span class="legend-entry">
+                    <span class="legend-swatch swatch-solid"></span><span data-i18n="monitoring.legendActual">Pembacaan Sudut Sensor</span>
+                  </span>
+                  <span class="legend-entry">
+                    <span class="legend-swatch swatch-dashed"></span><span data-i18n="monitoring.legendTarget">Batas Min/Maks</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="chart-stage" id="chartContainer">
+                <canvas id="angleChart" tabindex="0" role="img" aria-label="Grafik perubahan sudut sensor terhadap waktu" data-i18n-aria="monitoring.chartAria"></canvas>
+                <div class="chart-standby" id="chartEmptyHint">
+                  <span>Tekan tombol <strong>START</strong> untuk memulai perekaman grafik Data Simulasi.</span>
+                </div>
+                <div class="chart-tooltip" id="chartTooltip" aria-hidden="true"></div>
+              </div>
+              <div class="chart-inspect-readout" id="chartInspectReadout">
+                <span class="chart-inspect-dot" aria-hidden="true"></span>
+                <span id="chartInspectText" role="status" aria-live="polite" aria-atomic="true" data-i18n="monitoring.chartInspectHint">Sentuh atau klik titik grafik untuk mengunci sampel pembacaan (atau tekan panah ←/→).</span>
+                <button type="button" id="chartUnpinBtn" class="chart-unpin-btn" hidden data-i18n="monitoring.chartUnpinBtn">Lepas Kunci</button>
+              </div>
+            </section>
+
+            <!-- Session Statistics + CSV Data + Technical Activity Ledger -->
+            <div class="info-stack">
+              <section class="zone zone-stats" aria-label="Statistik sesi" data-i18n-aria="monitoring.statsAria">
+                <div class="counters-band counters-band-therapy">
+                  <div class="counter-cell">
+                    <span class="counter-label" data-i18n="monitoring.cycleLabel">Progres Siklus</span>
+                    <div class="counter-readout">
+                      <span class="counter-number" id="cycleCount">0 / 20</span>
+                      <span class="counter-unit" data-i18n="monitoring.cycleUnit">siklus</span>
+                    </div>
+                    <div class="cycle-progress-track" aria-hidden="true">
+                      <div class="cycle-progress-fill" id="cycleProgressFill" style="width:0%"></div>
+                    </div>
+                    <span class="counter-foot" id="cycleProgressText">Progres siklus simulasi: 0%</span>
+                  </div>
+
+                  <div class="counter-cell">
+                    <span class="counter-label" data-i18n="monitoring.durationLabel">Durasi &amp; Timer Sesi</span>
+                    <div class="counter-readout">
+                      <span class="counter-number mono-val" id="durationDisplay">00:00:00</span>
+                    </div>
+                    <span class="counter-foot mono-val" id="remainingDurationText" hidden>Sisa: 00:00</span>
+                    <span class="counter-foot" id="durationStatusText">Menunggu START</span>
+                  </div>
+
+                  <div class="counter-cell">
+                    <span class="counter-label" data-i18n="monitoring.activeTherapyLabel">Fase &amp; Parameter Aktif</span>
+                    <div class="counter-readout">
+                      <span class="counter-number counter-number-sm mono-val" id="activePhaseDisplay">IDLE</span>
+                    </div>
+                    <span class="counter-foot mono-val" id="activeRomSummary">ROM: 0°–90°</span>
+                    <span class="counter-foot mono-val" id="activeSpeedSummary">Kecepatan: Normal (8s)</span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 6. Hardware Data Management (CSV Export & Import — Hardware Mode Only) -->
+              <section class="zone zone-data-mgmt" id="dataManagementZone" hidden aria-labelledby="heading-data-mgmt">
+                <div class="zone-bar zone-bar-compact">
+                  <div>
+                    <h2 id="heading-data-mgmt" data-i18n="monitoring.dataMgmtHeading">Manajemen Data Perangkat (CSV)</h2>
+                    <p class="zone-sub" data-i18n="monitoring.dataMgmtSub">Ekspor rekaman pembacaan perangkat ke CSV atau impor rekaman sebelumnya untuk ditinjau kembali.</p>
+                  </div>
+                  <span class="state-tag" id="hwRecordCountBadge" data-state="idle">0 sampel terekam</span>
+                </div>
+
+                <div class="data-mgmt-actions">
+                  <button type="button" id="exportCsvBtn" class="actuator-btn actuator-reset data-mgmt-btn" data-i18n="monitoring.exportCsvBtn">
+                    Ekspor Data (CSV)
+                  </button>
+                  <button type="button" id="importCsvBtn" class="actuator-btn actuator-reset data-mgmt-btn" data-i18n="monitoring.importCsvBtn">
+                    Impor Data (CSV)
+                  </button>
+                  <input type="file" id="importCsvFileInput" accept=".csv,text/csv" hidden>
+                </div>
+
+                <div class="inline-alert-box" id="dataMgmtStatusMsg" data-level="info" role="status" aria-live="polite" hidden></div>
+
+                <dl class="imported-summary-grid" id="importedSummaryCard" hidden>
+                  <div class="imported-summary-cell">
+                    <dt data-i18n="monitoring.importedSummaryFile">Nama File</dt>
+                    <dd id="importedFileNameVal" class="mono-val">—</dd>
+                  </div>
+                  <div class="imported-summary-cell">
+                    <dt data-i18n="monitoring.importedSummaryRows">Jumlah Baris</dt>
+                    <dd id="importedRowCountVal" class="mono-val">—</dd>
+                  </div>
+                  <div class="imported-summary-cell">
+                    <dt data-i18n="monitoring.importedSummaryRange">Sudut Min / Maks</dt>
+                    <dd id="importedAngleRangeVal" class="mono-val">—</dd>
+                  </div>
+                  <div class="imported-summary-cell">
+                    <dt data-i18n="monitoring.importedSummaryDur">Rentang Durasi</dt>
+                    <dd id="importedSpanVal" class="mono-val">—</dd>
+                  </div>
+                  <div class="imported-summary-actions">
+                    <button type="button" id="exitImportCardBtn" class="text-action-btn" data-i18n="monitoring.exitImportBtn">Kembali ke Data Langsung</button>
+                  </div>
+                </dl>
+              </section>
+
+              <section class="zone zone-ledger zone-session-history" id="sessionHistoryZone" aria-labelledby="heading-session-history">
+                <div class="zone-bar zone-bar-compact">
+                  <div>
+                    <h2 id="heading-session-history" data-i18n="monitoring.sessionHistoryHeading">Riwayat Sesi Terapi (Lokal)</h2>
+                    <p class="zone-sub" data-i18n="monitoring.sessionHistorySub">Rekaman non-PII sesi selesai, dihentikan, atau fault pada browser (tanpa data identitas pasien).</p>
+                  </div>
+                  <button type="button" id="clearSessionHistoryBtn" class="text-action-btn" data-i18n="monitoring.clearHistoryBtn">Hapus Riwayat</button>
+                </div>
+                <p class="session-history-empty" id="sessionHistoryEmpty" data-i18n="monitoring.sessionHistoryEmpty">Belum ada sesi terapi yang tercatat pada perangkat ini.</p>
+                <div class="session-history-wrap" id="sessionHistoryTableWrap" hidden>
+                  <table class="session-history-table">
+                    <thead>
+                      <tr>
+                        <th data-i18n="monitoring.histColTime">Waktu</th>
+                        <th data-i18n="monitoring.histColSource">Sumber</th>
+                        <th data-i18n="monitoring.histColRom">ROM</th>
+                        <th data-i18n="monitoring.histColCycles">Siklus</th>
+                        <th data-i18n="monitoring.histColDur">Durasi</th>
+                        <th data-i18n="monitoring.histColStatus">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sessionHistoryBody"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="zone zone-ledger" data-audience-only="technical" aria-labelledby="heading-history">
+                <div class="zone-bar zone-bar-compact">
+                  <h2 id="heading-history" data-i18n="monitoring.historyHeading">Riwayat Aktivitas</h2>
+                  <button type="button" id="clearHistoryBtn" class="text-action-btn">
+                    <svg class="action-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2.5 4.5H13.5" />
+                      <path d="M6 4.5V2.8H10V4.5" />
+                      <path d="M4.2 4.5L4.9 13.2H11.1L11.8 4.5" />
+                    </svg>
+                    <span data-i18n="monitoring.clearBtn">Bersihkan</span>
+                  </button>
+                </div>
+                <ul class="ledger-list" id="activityList" aria-live="polite"></ul>
+              </section>
+            </div>
+
+            <!-- ZONE 3: Device Status & Diagnostics Register -->
+            <section class="zone zone-register" aria-labelledby="heading-register">
+              <div class="register-section">
+                <div class="zone-bar zone-bar-compact">
+                  <h2
+                    id="heading-register"
+                    data-i18n-public="monitoring.registerHeadingPublic"
+                    data-i18n-technical="monitoring.registerHeadingTech"
+                  >Status Sistem</h2>
+                  <div class="register-actions">
+                    <button type="button" id="mqttReconnectBtn" class="text-action-btn" hidden>
+                      <svg class="action-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M13.5 2.8V6.2H10.1" />
+                        <path d="M13.1 6.1A5.6 5.6 0 1 0 13.4 9.9" />
+                      </svg>
+                      <span data-i18n="monitoring.reconnectBtn">Hubungkan Ulang</span>
+                    </button>
+                    <span class="state-tag" id="connCardPill" data-state="sim">SIMULASI</span>
+                  </div>
+                </div>
+
+                <dl class="register-table">
+                  <div class="register-row register-row-wide" data-audience-only="technical">
+                    <dt data-i18n="monitoring.regModeLabel">Mode Operasi</dt>
+                    <dd id="modeOperationDetail" class="mono-val">Mode Simulasi (Generator Lokal)</dd>
+                  </div>
+                  <div class="register-row">
+                    <dt data-i18n="monitoring.regDataSourceLabel">Sumber Data</dt>
+                    <dd id="registerDataSourceDetail" class="ui-val">Data Simulasi</dd>
+                  </div>
+                  <div class="register-row" data-audience-only="technical">
+                    <dt data-i18n="monitoring.regDeviceStatusLabel">Status Koneksi Perangkat</dt>
+                    <dd id="deviceStatusDetail" class="ui-val">Simulasi Siaga</dd>
+                  </div>
+                  <div class="register-row" data-audience-only="public">
+                    <dt data-i18n="monitoring.regPublicConnLabel">Koneksi Perangkat</dt>
+                    <dd id="publicDeviceConnDetail" class="ui-val">Mode Simulasi (Demo Web Lokal)</dd>
+                  </div>
+                  <div class="register-row">
+                    <dt data-i18n="monitoring.regMonitoringLabel">Status Monitoring</dt>
+                    <dd id="monitoringStatusDetail" class="ui-val">OFF / Siaga (Simulasi)</dd>
+                  </div>
+                  <div class="register-row register-row-wide" data-audience-only="technical">
+                    <dt id="brokerDeviceLabel" data-i18n="monitoring.regEspLabel">Koneksi ESP32</dt>
+                    <dd id="espStatusDetail" class="mono-val">ESP32 tidak dipakai (generator simulasi lokal)</dd>
+                  </div>
+                  <div class="register-row" data-audience-only="technical">
+                    <dt data-i18n="monitoring.regWifiLabel">Koneksi Wi-Fi</dt>
+                    <dd id="wifiStatusDetail" class="ui-val">Mode Lokal (Simulasi Web)</dd>
+                  </div>
+                  <div class="register-row" data-audience-only="technical">
+                    <dt data-i18n="monitoring.regMqttLabel">Koneksi MQTT</dt>
+                    <dd id="mqttConnRegisterDetail" class="ui-val">Tidak Aktif (Mode Simulasi)</dd>
+                  </div>
+                  <div class="register-row register-row-wide">
+                    <dt data-i18n-public="monitoring.regSensorLabelPublic" data-i18n-technical="monitoring.regSensorLabelTech">Status Sensor</dt>
+                    <dd class="register-sensor-cell">
+                      <span class="state-tag" id="as5600StatusBadge" data-state="ready">SIAP (SIMULASI)</span>
+                      <span class="sensor-subline" id="as5600ReadingInfo" data-audience-only="technical">Generator virtual · 0.0°</span>
+                    </dd>
+                  </div>
+                  <div class="register-row" id="magnetStatusRow">
+                    <dt data-i18n="monitoring.regMagnetLabel">Deteksi Magnet</dt>
+                    <dd>
+                      <span class="state-tag" id="magnetStatusBadge" data-state="sim">Simulasi Virtual</span>
+                    </dd>
+                  </div>
+                  <div class="register-row register-row-wide">
+                    <dt data-i18n-public="monitoring.regActuatorLabelPublic" data-i18n-technical="monitoring.regActuatorLabelTech">Kondisi Aktuator</dt>
+                    <dd class="register-sensor-cell">
+                      <span class="state-tag" id="actuatorStatusBadge" data-state="sim">SIMULASI</span>
+                      <span class="sensor-subline" id="actuatorStatusNote">Hanya animasi virtual</span>
+                    </dd>
+                  </div>
+                  <div class="register-row register-row-wide" id="mqttTopicsRow" data-audience-only="technical" hidden>
+                    <dt data-i18n="monitoring.regTopicsLabel">Topic Subscribe</dt>
+                    <dd id="mqttTopicsDetail" class="mono-val">knee-cpm/telemetry, knee-cpm/status, knee-cpm/ack</dd>
+                  </div>
+                  <div class="register-row register-row-wide" id="mqttCmdTopicRow" data-audience-only="technical" hidden>
+                    <dt data-i18n="monitoring.regCmdEndpointLabel">Endpoint Command</dt>
+                    <dd id="mqttCmdTopicDetail" class="mono-val">POST /api/command</dd>
+                  </div>
+                  <div class="register-row" id="mqttCmdStatusRow" data-audience-only="technical" hidden>
+                    <dt data-i18n="monitoring.regCmdStatusLabel">Status Perintah</dt>
+                    <dd id="mqttCmdRegisterDetail" class="mono-val">SIAP</dd>
+                  </div>
+                  <div class="register-row" id="lastTelemetryRow" data-audience-only="technical" hidden>
+                    <dt data-i18n="monitoring.regLastTelemetryLabel">Pembaruan Terakhir</dt>
+                    <dd id="lastTelemetryDetail" class="mono-val">Data Tidak Tersedia</dd>
+                  </div>
+                  <div class="register-row" data-audience-only="technical">
+                    <dt id="rateOrProtocolLabel" data-i18n="monitoring.regRateOrProtocolSim">Laju Sampling</dt>
+                    <dd id="rateOrProtocolDetail" class="mono-val">10 Hz (100 ms)</dd>
+                  </div>
+                  <div class="register-row register-row-wide" data-audience-only="technical">
+                    <dt data-i18n="monitoring.regSessionNoteLabel">Keterangan Sesi</dt>
+                    <dd id="sessionStateDetail" class="ui-val">Siap dijalankan</dd>
+                  </div>
+                </dl>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           PAGE 04 — TENTANG PROYEK / ABOUT THE PROJECT (Clinical Light Dossier)
+           ================================================================= -->
+      <section id="page-about" class="page-view" data-route="about" aria-labelledby="aboutTitle" hidden>
+        <!-- Header + A/B/C Dossier -->
+        <div class="page-band ground-base">
+          <div class="wrap">
+            <header class="page-header-band">
+              <span class="eyebrow-label" data-i18n="about.eyebrow">Tentang Proyek · Demonstrator Akademik</span>
+              <h1 id="aboutTitle" class="page-title" data-i18n="about.title">Tentang Knee-CPM Monitor</h1>
+              <p
+                class="page-lead"
+                data-i18n-public="about.leadPublic"
+                data-i18n-technical="about.leadTech"
+              >
+                Mengenal latar belakang, pihak klinis yang menjadi konteks perancangan, alasan pemilihan teknologi, batas kemampuan saat ini, dan pertanyaan umum.
+              </p>
+            </header>
+
+            <div class="about-intro-dossier" data-reveal>
+              <article class="dossier-col">
+                <h2 data-i18n="about.overviewHeading">Tentang Sistem</h2>
+                <p class="lead-callout-text" data-i18n="about.overviewText">
+                  Knee-CPM Monitor adalah sistem demonstrator untuk mengamati perubahan sudut rotasi poros engsel prototipe secara digital.
+                </p>
+                <p data-i18n="about.overviewConceptNote">
+                  Pengukuran berfokus pada sudut putar sensor magnetik (bukan alat klinis pasien) untuk mengeksplorasi pemantauan gerak berbasis konsep Continuous Passive Motion (CPM).
+                </p>
+
+                <h2 class="section-subhead-spaced" data-i18n="about.stakeholderHeading">Pihak yang Menjadi Acuan</h2>
+                <p data-i18n="about.stakeholderIntro">
+                  Perancangan tampilan pemantauan sudut mengacu pada kebutuhan pengamatan tenaga rehabilitasi, khususnya fisioterapis:
+                </p>
+                <ul class="status-checklist">
+                  <li data-i18n="about.stakeholder1">Fisioterapis — sebagai acuan dalam mengamati perubahan rentang gerak sendi lutut.</li>
+                  <li data-i18n="about.stakeholder2">Tenaga rehabilitasi fisik — sebagai acuan penyajian pola gerak berulang dan catatan sudut.</li>
+                </ul>
+                <p class="caveat-inline" data-i18n="about.stakeholderCaveat">
+                  Catatan: Alat ini belum digunakan ataupun divalidasi oleh tenaga klinis, dan tidak ditujukan untuk diagnosis maupun terapi pasien.
+                </p>
+              </article>
+
+              <article class="dossier-col dossier-col-divided">
+                <h2 data-i18n="about.bgHeading">Latar Belakang</h2>
+                <p data-i18n="about.bgP1">
+                  Dalam evaluasi fisik, pengamatan rentang gerak sendi lutut menjadi bagian penting untuk memahami keterbatasan atau perkembangan gerak. Konsep Continuous Passive Motion (CPM) menggambarkan gerakan menekuk dan meluruskan sendi secara pasif dalam rentang sudut tertentu.
+                </p>
+                <p data-i18n="about.bgP2">
+                  Proyek ini menggabungkan sensor sudut dan pemrosesan digital pada rangka mekanik sederhana untuk menampilkan perubahan sudut secara terukur sebagai eksplorasi akademik semata.
+                </p>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- D. Alasan Pemilihan Teknologi (Ruled Engineering Rows on --p-surface) -->
+        <section class="page-band ground-surface" aria-labelledby="aboutApproachHeading">
+          <div class="wrap">
+            <div class="section-heading-row">
+              <h2 id="aboutApproachHeading" data-i18n="about.approachHeading">Alasan Pemilihan Teknologi</h2>
+              <p
+                class="section-sub"
+                data-i18n-public="about.approachSubPublic"
+                data-i18n-technical="about.approachSubTech"
+              >Fungsi setiap komponen utama dalam menyusun sistem pemantauan sudut.</p>
+            </div>
+
+            <div class="why-ruled-list">
+              <article class="why-ruled-row" data-reveal data-reveal-delay="0">
+                <div class="why-row-lead">
+                  <span class="why-icon-box" aria-hidden="true">
+                    <svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 12 19 5"/><circle cx="12" cy="12" r="2.2"/></svg>
+                  </span>
+                  <div>
+                    <h3 data-i18n="about.whyCpmTitle">1. Konsep CPM</h3>
+                    <span class="mono-val why-spec-pill">90°–180° · FLEKSI / EKSTENSI</span>
+                  </div>
+                </div>
+                <p data-i18n-public="about.whyCpmPublic" data-i18n-technical="about.whyCpmTech">
+                  Menjadi dasar rancangan mekanisme gerak fleksi dan ekstensi secara bertahap.
+                </p>
+              </article>
+              <article class="why-ruled-row" data-reveal data-reveal-delay="1">
+                <div class="why-row-lead">
+                  <span class="why-icon-box" aria-hidden="true">
+                    <svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m14.8 9.2-5.6 5.6M9.2 9.2h.01M14.8 14.8h.01"/></svg>
+                  </span>
+                  <div>
+                    <h3 data-i18n="about.whyAsTitle">2. AS5600</h3>
+                    <span class="mono-val why-spec-pill">12-BIT MAGNETIC · I²C 0x36</span>
+                  </div>
+                </div>
+                <p data-i18n-public="about.whyAsPublic" data-i18n-technical="about.whyAsTech">
+                  Membaca perubahan sudut secara halus melalui sensor magnetik tanpa gesekan mekanis.
+                </p>
+              </article>
+              <article class="why-ruled-row" data-reveal data-reveal-delay="2">
+                <div class="why-row-lead">
+                  <span class="why-icon-box" aria-hidden="true">
+                    <svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>
+                  </span>
+                  <div>
+                    <h3 data-i18n="about.whyEspTitle">3. ESP32 &amp; DRV8833</h3>
+                    <span class="mono-val why-spec-pill">NVS 90° · GPIO 25/26/27</span>
+                  </div>
+                </div>
+                <p data-i18n-public="about.whyEspPublic" data-i18n-technical="about.whyEspTech">
+                  Memproses hasil pembacaan sensor dan menangani jalur komunikasi data.
+                </p>
+              </article>
+              <article class="why-ruled-row" data-reveal data-reveal-delay="3">
+                <div class="why-row-lead">
+                  <span class="why-icon-box" aria-hidden="true">
+                    <svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8M12 18v2M7 12l3-3 3 2 4-4"/></svg>
+                  </span>
+                  <div>
+                    <h3 data-i18n="about.whyHmiTitle">4. HMI Web</h3>
+                    <span class="mono-val why-spec-pill">CANVAS + SVG · VIEW TRANSITIONS</span>
+                  </div>
+                </div>
+                <p data-i18n-public="about.whyHmiPublic" data-i18n-technical="about.whyHmiTech">
+                  Menampilkan sudut, grafik, status sistem, serta ekspor/impor data langsung di browser.
+                </p>
+              </article>
+              <article class="why-ruled-row" data-reveal data-reveal-delay="4">
+                <div class="why-row-lead">
+                  <span class="why-icon-box" aria-hidden="true">
+                    <svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+                  </span>
+                  <div>
+                    <h3 data-i18n="about.whyConnTitle">5. Konektivitas</h3>
+                    <span class="mono-val why-spec-pill">EMQX TLS 8883 + SOFTAP HTTP</span>
+                  </div>
+                </div>
+                <p data-i18n-public="about.whyConnPublic" data-i18n-technical="about.whyConnTech">
+                  Mendukung pertukaran data antara perangkat dan dashboard sesuai jalur komunikasi yang digunakan.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Technical Mode Disclosure: Hardware & Software Spec + I2C/GPIO Bench Schematic (Dark Band) -->
+        <section class="page-band ground-inverse" data-audience-only="technical" aria-labelledby="aboutTechSpecHeading">
+          <div class="wrap">
+            <div class="section-heading-row">
+              <h2 id="aboutTechSpecHeading" data-i18n="about.techSpecHeading">Spesifikasi Komponen &amp; Jalur Komunikasi (Mode Teknis)</h2>
+            </div>
+
+            <!-- Bench Wiring Schematic SVG (AS5600, OLED, GPIO 18/19 90° Cal, DRV8833 Motor Driver) -->
+            <div class="bench-schematic-panel" tabindex="0" role="region" aria-label="Diagram skematik koneksi perangkat (gulir horizontal jika perlu)" data-reveal>
+              <svg class="bench-schematic-svg" viewBox="0 0 920 176" fill="none" aria-hidden="true">
+                <!-- I2C Bus lines -->
+                <path d="M 195 42 H 365" stroke="#2ec4b6" stroke-width="1.6" />
+                <path d="M 195 106 H 365" stroke="#64e3d6" stroke-width="1.4" stroke-dasharray="4 3" />
+                <!-- GPIO & Motor Driver lines -->
+                <path d="M 585 36 H 710" stroke="#8296a0" stroke-width="1.5" />
+                <path d="M 585 88 H 710" stroke="#8296a0" stroke-width="1.5" />
+                <path d="M 585 141 H 710" stroke="#2ec4b6" stroke-width="1.7" />
+
+                <!-- Left I2C Slaves -->
+                <rect x="20" y="20" width="175" height="46" rx="4" fill="#162127" stroke="rgba(46,196,182,0.45)" stroke-width="1.2" />
+                <text x="34" y="40" fill="#f1f5f7" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="500">AS5600 Encoder</text>
+                <text x="34" y="56" fill="#64e3d6" font-family="IBM Plex Mono, monospace" font-size="11">I²C · 0x36 (90°–180°)</text>
+
+                <rect x="20" y="84" width="175" height="46" rx="4" fill="#162127" stroke="rgba(241,245,247,0.22)" stroke-width="1.2" />
+                <text x="34" y="104" fill="#f1f5f7" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="500">OLED SSD1306</text>
+                <text x="34" y="120" fill="#8296a0" font-family="IBM Plex Mono, monospace" font-size="11">I²C · 0x3C · 128×64</text>
+
+                <!-- Bus labels -->
+                <text x="280" y="34" text-anchor="middle" fill="#64e3d6" font-family="IBM Plex Mono, monospace" font-size="11">SDA · GPIO 21</text>
+                <text x="280" y="98" text-anchor="middle" fill="#8296a0" font-family="IBM Plex Mono, monospace" font-size="11">SCL · GPIO 22</text>
+
+                <!-- Central MCU -->
+                <rect x="365" y="20" width="220" height="136" rx="4" fill="#0b1114" stroke="#2ec4b6" stroke-width="1.5" />
+                <text x="475" y="52" text-anchor="middle" fill="#f1f5f7" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="500">ESP32 DevKit V1</text>
+                <text x="475" y="75" text-anchor="middle" fill="#b9c8cf" font-family="IBM Plex Mono, monospace" font-size="11.5">I²C 400 kHz · Wi-Fi</text>
+                <text x="475" y="96" text-anchor="middle" fill="#2ec4b6" font-family="IBM Plex Mono, monospace" font-size="11">STA MQTT TLS + SoftAP</text>
+                <text x="475" y="117" text-anchor="middle" fill="#8296a0" font-family="IBM Plex Mono, monospace" font-size="10.5">Closed-Loop DRV8833 (NVS)</text>
+
+                <!-- Right GPIO Inputs & DRV8833 Actuator -->
+                <rect x="710" y="16" width="190" height="40" rx="4" fill="#162127" stroke="rgba(241,245,247,0.22)" stroke-width="1.2" />
+                <text x="724" y="34" fill="#f1f5f7" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="500">ON/OFF &amp; STOP Darurat</text>
+                <text x="724" y="49" fill="#8296a0" font-family="IBM Plex Mono, monospace" font-size="11">GPIO 18</text>
+
+                <rect x="710" y="68" width="190" height="40" rx="4" fill="#162127" stroke="rgba(241,245,247,0.22)" stroke-width="1.2" />
+                <text x="724" y="86" fill="#f1f5f7" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="500">Kalibrasi 90° (Lurus)</text>
+                <text x="724" y="101" fill="#8296a0" font-family="IBM Plex Mono, monospace" font-size="11">GPIO 19 (Simpan NVS)</text>
+
+                <rect x="710" y="120" width="190" height="42" rx="4" fill="#162127" stroke="rgba(46,196,182,0.5)" stroke-width="1.3" />
+                <text x="724" y="138" fill="#f1f5f7" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="500">DRV8833 + Motor DC</text>
+                <text x="724" y="154" fill="#64e3d6" font-family="IBM Plex Mono, monospace" font-size="11">GPIO 25 · 26 · 27 (SLP)</text>
+              </svg>
+            </div>
+
+            <div class="two-col-balanced">
+              <div class="spec-sheet-col">
+                <h3 data-i18n="about.techSpecCompTitle">Perangkat Keras &amp; Antarmuka</h3>
+                <dl class="spec-dl">
+                  <div class="spec-row"><dt data-i18n="about.comp1Name">ESP32 DevKit V1</dt><dd data-i18n="about.comp1Role">MCU pembaca I²C (GPIO 21/22), kontrol OLED, tombol GPIO 18 (ON/OFF &amp; STOP darurat) &amp; GPIO 19 (kalibrasi 90°). Menjalankan Wi-Fi STA MQTT TLS dan SoftAP HTTP lokal dalam satu firmware.</dd></div>
+                  <div class="spec-row"><dt data-i18n="about.comp2Name">Sensor AS5600 (I²C 0x36)</dt><dd data-i18n="about.comp2Role">Encoder magnetik 12-bit (90°–180°, referensi 90° NVS); arah putar engsel (INCREASE_USES_REVERSE) masih menunggu verifikasi fisik.</dd></div>
+                  <div class="spec-row"><dt data-i18n="about.comp3Name">Layar OLED SSD1306 (0x3C)</dt><dd data-i18n="about.comp3Role">Layar lokal 128×64 pada rangkaian uji untuk menampilkan status monitoring, kondisi motor, dan pembacaan sudut.</dd></div>
+                  <div class="spec-row"><dt data-i18n="about.comp4Name">Rangka Mekanik CPM</dt><dd data-i18n="about.comp4Role">Dalam pengembangan; perakitan rangka serta dudukan permanen engsel dan sensor masih dikerjakan.</dd></div>
+                  <div class="spec-row"><dt data-i18n="about.comp5Name">Motor DC + Driver DRV8833</dt><dd data-i18n="about.comp5Role">Menggantikan rencana awal SG90. Kontrol posisi closed-loop (GPIO 25/26/27) &amp; timeout 7000 ms selesai di firmware; suplai daya motor, arah gerak nyata, dan uji fisik masih menunggu validasi.</dd></div>
+                </dl>
+              </div>
+              <div class="spec-sheet-col">
+                <h3 data-i18n="about.techSpecSoftTitle">Perangkat Lunak &amp; Infrastruktur</h3>
+                <dl class="spec-dl">
+                  <div class="spec-row"><dt data-i18n="about.soft1Name">Web HMI (SPA Web Modular)</dt><dd data-i18n="about.soft1Role">SPA empat rute dengan Mode Simulasi (0°–90°), Mode Perangkat (90°–180° DRV8833), diagnostik keselamatan, dan ekspor/impor CSV (teruji via mock browser).</dd></div>
+                  <div class="spec-row"><dt data-i18n="about.soft2Name">Jalur Cloud (EMQX MQTT &amp; Backend)</dt><dd data-i18n="about.soft2Role">Broker EMQX TLS 8883 (ESP32), WSS 8084 read-only (browser), dan POST /api/command (single-target 90°–180°); kontrak sudah sinkron secara software, menunggu uji fisik ESP32.</dd></div>
+                  <div class="spec-row"><dt data-i18n="about.soft3Name">Hosting Web &amp; HTTP Lokal ESP32</dt><dd data-i18n="about.soft3Role">Web HMI &amp; API dihosting lewat HTTPS; SoftAP HTTP lokal ESP32 (port 80) menyediakan /data (termasuk duration &amp; motor_state), /toggle, dan /calibrate tanpa CORS sehingga tidak dapat dipanggil langsung dari situs HTTPS publik.</dd></div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- E. Progres Proyek + F. Batasan Penggunaan -->
+        <section class="page-band ground-base" aria-labelledby="aboutDevHeading">
+          <div class="wrap">
+            <div class="section-heading-row">
+              <h2 id="aboutDevHeading" data-i18n="about.devHeading">Progres &amp; Status Pengembangan Proyek</h2>
+              <p class="section-sub" data-i18n="about.devSub">Pemetaan transparan antara implementasi software yang sudah siap, hasil uji bench awal, pekerjaan perangkat keras yang berjalan, dan hal yang belum divalidasi secara fisik.</p>
+            </div>
+
+            <!-- Visual 4-Milestone Roadmap Stepper (Strictly Honest Tiers, Zero Percentages) -->
+            <ol class="project-roadmap-track" aria-label="Tahapan pengembangan proyek" data-reveal>
+              <li class="roadmap-milestone" data-tier="tested">
+                <div class="roadmap-dot" aria-hidden="true">01</div>
+                <span class="state-tag" data-state="online" data-i18n="about.road1Tag">Bench Awal</span>
+                <strong data-i18n="about.road1Title">AS5600 + OLED + MQTT Dasar</strong>
+              </li>
+              <li class="roadmap-milestone" data-tier="software">
+                <div class="roadmap-dot" aria-hidden="true">02</div>
+                <span class="state-tag" data-state="ready" data-i18n="about.road2Tag">Selesai Software</span>
+                <strong data-i18n="about.road2Title">Firmware DRV8833, 90° NVS &amp; Kontrak</strong>
+              </li>
+              <li class="roadmap-milestone" data-tier="software">
+                <div class="roadmap-dot" aria-hidden="true">03</div>
+                <span class="state-tag" data-state="ready" data-i18n="about.road3Tag">Uji Mock Browser</span>
+                <strong data-i18n="about.road3Title">Web HMI &amp; /api/command</strong>
+              </li>
+              <li class="roadmap-milestone" data-tier="pending">
+                <div class="roadmap-dot" aria-hidden="true">04</div>
+                <span class="state-tag" data-state="waiting" data-i18n="about.road4Tag">Tahap Berikutnya</span>
+                <strong data-i18n="about.road4Title">Uji Fisik ESP32 &amp; Mekanik (Aly)</strong>
+              </li>
+            </ol>
+
+            <div class="two-col-balanced progress-status-grid" data-reveal>
+              <article class="ruled-ledger-box">
+                <div class="progress-card-head">
+                  <span class="state-tag" data-state="ready" data-i18n="about.devCat1Badge">Selesai Secara Software</span>
+                  <h3 data-i18n="about.devCat1Title">1. Selesai Secara Implementasi Software</h3>
+                </div>
+                <ul class="status-checklist status-checklist-software">
+                  <li data-i18n="about.devS1">Firmware ESP32 terpadu (AS5600, kalibrasi 90° di NVS, kontrol posisi closed-loop Motor DC DRV8833, safety guard, timeout 7000 ms, serta MQTT TLS &amp; HTTP AP lokal): selesai diimplementasikan dan terkompilasi tanpa error.</li>
+                  <li data-i18n="about.devS2">Sinkronisasi kontrak komunikasi EMQX MQTT (topic telemetry, status, ack, command) dan endpoint backend POST /api/command (validasi target 90°–180°): selesai secara software.</li>
+                  <li data-i18n="about.devS3">Antarmuka Web HMI (Mode Perangkat 90°–180°, Mode Simulasi 0°–90°, tampilan status DRV8833, indikator safety/fault, CSV, serta ID/EN): selesai dan lulus uji browser menggunakan mock MQTT/API.</li>
+                </ul>
+              </article>
+
+              <article class="ruled-ledger-box">
+                <div class="progress-card-head">
+                  <span class="state-tag" data-state="online" data-i18n="about.devCat2Badge">Diuji di Bench Awal</span>
+                  <h3 data-i18n="about.devCat2Title">2. Sudah Diuji pada Hardware Awal (Baseline Rangkaian)</h3>
+                </div>
+                <ul class="status-checklist status-checklist-tested">
+                  <li data-i18n="about.devT1">Pembacaan dasar sensor magnetik AS5600 via I²C pada ESP32 DevKit V1 dan tampilan lokal OLED SSD1306: telah diuji pada rangkaian uji awal.</li>
+                  <li data-i18n="about.devT2">Konektivitas dasar ESP32 ke EMQX Cloud MQTT TLS &amp; tampilan Web HMI: pernah diuji pada build awal sebelum integrasi driver DRV8833 dan kalibrasi rentang 90°–180°.</li>
+                </ul>
+              </article>
+
+              <article class="ruled-ledger-box">
+                <div class="progress-card-head">
+                  <span class="state-tag" data-state="paused" data-i18n="about.devCat3Badge">Sedang Dikembangkan</span>
+                  <h3 data-i18n="about.devCat3Title">3. Sedang Dikembangkan</h3>
+                </div>
+                <ul class="status-checklist status-checklist-dev">
+                  <li data-i18n="about.devD1">Perakitan rangka mekanik CPM serta pemasangan permanen poros engsel dan sensor magnetik.</li>
+                  <li data-i18n="about.devD2">Penyiapan jalur suplai daya motor DC, instalasi fisik driver DRV8833 (GPIO 25/26/27), dan persiapan uji fisik bersama Aly.</li>
+                </ul>
+              </article>
+
+              <article class="ruled-ledger-box">
+                <div class="progress-card-head">
+                  <span class="state-tag" data-state="waiting" data-i18n="about.devCat4Badge">Menunggu Uji Fisik</span>
+                  <h3 data-i18n="about.devCat4Title">4. Belum Diuji secara Fisik / Belum Divalidasi</h3>
+                </div>
+                <ul class="status-checklist status-checklist-pending">
+                  <li data-i18n="about.devP1">Uji integrasi end-to-end firmware terbaru pada ESP32 fisik bersama Aly (kalibrasi 90° fisik, telemetri live, ACK START/STOP, serta jeda telemetri saat gerak).</li>
+                  <li data-i18n="about.devP2">Karakterisasi mekanik dan motor: verifikasi arah putar aktual (polaritas motor), kestabilan suplai motor DRV8833 di bawah beban, respons tombol STOP darurat fisik GPIO18 saat motor aktif, serta timeout keselamatan 7000 ms di mekanisme nyata.</li>
+                  <li data-i18n="about.devP3">Integrasi langsung jalur HTTP lokal ESP32 ke website HTTPS (masih terhambat HTTPS Mixed Content, ketiadaan header CORS di firmware, dan isolasi Wi-Fi AP).</li>
+                  <li data-i18n="about.devP4">Gerakan siklus CPM otomatis berulang (kontrol firmware saat ini bersifat single-target 90°–180°) dan validasi klinis pada pasien (belum divalidasi).</li>
+                </ul>
+              </article>
+            </div>
+
+            <aside class="safety-callout" aria-labelledby="aboutLimitsHeading" data-reveal>
+              <h2 id="aboutLimitsHeading" data-i18n="about.limitsHeading">Batasan Penggunaan</h2>
+              <p class="safety-verbatim" data-i18n="disclaimer.text">
+                Prototipe ini dikembangkan untuk demonstrasi dan pengujian akademik. Sistem belum divalidasi untuk penggunaan klinis dan tidak dimaksudkan sebagai perangkat terapi medis.
+              </p>
+              <p data-i18n="about.limitsScopeText">
+                Pedoman klinis tahun 2026 (Physical Therapy Journal) juga menyarankan agar CPM tidak digunakan secara rutin pasca-artroplasti lutut total primer tanpa komplikasi. Prototipe akademik ini belum melewati uji klinis dan tidak dapat dipakai untuk penanganan pasien.
+              </p>
+              <p class="citation-row">
+                <span data-i18n="about.citationLabel">Referensi Pedoman Klinis 2026 (Physical Therapy Journal):</span>
+                <a
+                  href="https://academic.oup.com/ptj/article/106/7/pzag058/8742282"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="citation-link tech-tag"
+                >https://academic.oup.com/ptj/article/106/7/pzag058/8742282</a>
+              </p>
+            </aside>
+          </div>
+        </section>
+
+        <!-- G. Pertanyaan Umum (Open Readable Ruled FAQ per Taste Skill) + H. Tim Kami -->
+        <section class="page-band ground-surface" aria-labelledby="aboutFaqHeading">
+          <div class="wrap">
+            <div class="section-heading-row">
+              <h2 id="aboutFaqHeading" data-i18n="about.faqHeading">Pertanyaan Umum</h2>
+              <p class="section-sub" data-i18n="about.faqSub">Jawaban singkat mengenai fungsi dan kondisi sistem saat ini.</p>
+            </div>
+
+            <div class="faq-ruled-list" data-reveal>
+              <article class="faq-ruled-item">
+                <h3 data-i18n="about.faq1Q">1. Apa itu Knee-CPM Monitor?</h3>
+                <p data-i18n="about.faq1A">Knee-CPM Monitor adalah prototipe akademik untuk memantau dan menguji kendali sudut gerak poros engsel menggunakan sensor magnetik dan mikrokontroler yang terhubung ke dashboard web.</p>
+              </article>
+              <article class="faq-ruled-item">
+                <h3 data-i18n="about.faq2Q">2. Apa yang dimaksud dengan CPM?</h3>
+                <p data-i18n="about.faq2A">Continuous Passive Motion (CPM) adalah konsep gerakan pasif berulang untuk menekuk (fleksi) dan meluruskan (ekstensi) sendi dalam rentang sudut tertentu.</p>
+              </article>
+              <article class="faq-ruled-item">
+                <h3 data-i18n="about.faq3Q">3. Apa yang sebenarnya diukur oleh alat ini?</h3>
+                <p data-i18n="about.faq3A">Sistem mengukur sudut rotasi magnet pada poros sensor AS5600 dalam rentang operasional 90°–180° terhadap referensi lurus 90° (disimpan di NVS), bukan pengukuran klinis anatomi sendi lutut pasien.</p>
+              </article>
+              <article class="faq-ruled-item">
+                <h3 data-i18n="about.faq4Q">4. Bagaimana mekanisme penggerak yang dipakai saat ini?</h3>
+                <p data-i18n="about.faq4A">Rencana awal memakai servo SG90 telah diganti ke Motor DC dengan driver DRV8833 (GPIO 25/26/27). Kontrol posisi single-target (90°–180°) dan pengaman timeout 7000 ms sudah diimplementasikan di firmware, tetapi uji gerak fisik bersama rangka serta siklus CPM otomatis berulang belum selesai/belum divalidasi.</p>
+              </article>
+              <article class="faq-ruled-item">
+                <h3 data-i18n="about.faq5Q">5. Apakah alat ini sudah boleh digunakan pada pasien?</h3>
+                <p data-i18n="about.faq5A">Tidak. Sistem ini merupakan demonstrator akademik yang masih menunggu pengujian integrasi fisik teknik, belum divalidasi secara klinis, dan tidak ditujukan untuk diagnosis atau terapi medis.</p>
+              </article>
+              <article class="faq-ruled-item">
+                <h3 data-i18n="about.faq6Q">6. Bagaimana cara kerja jalur komunikasi cloud MQTT dan HTTP lokal pada ESP32?</h3>
+                <p data-i18n="about.faq6A">Satu firmware ESP32 terbaru mendukung Wi-Fi STA ke EMQX Cloud MQTT TLS (untuk monitoring publik read-only &amp; perintah operator terautentikasi via /api/command) sekaligus Wi-Fi SoftAP lokal port 80 (/data, /toggle, /calibrate). Jalur HTTP AP lokal hanya untuk akses langsung jaringan AP dan tidak dapat dipanggil langsung dari halaman HTTPS publik.</p>
+              </article>
+              <article class="faq-ruled-item">
+                <h3 data-i18n="about.faq7Q">7. Apa perbedaan Mode Simulasi dan Mode Perangkat?</h3>
+                <p data-i18n="about.faq7A">Mode Simulasi menghasilkan kurva sudut virtual 0°–90° di browser untuk peragaan tanpa perangkat keras, sedangkan Mode Perangkat (90°–180°) membaca data perangkat keras nyata, status driver DRV8833, serta menyediakan ekspor/impor rekaman CSV.</p>
+              </article>
+            </div>
+
+            <div class="section-heading-row section-sub-block" aria-labelledby="aboutTeamHeading">
+              <h2 id="aboutTeamHeading" data-i18n="about.teamHeading">Tim Kami</h2>
+              <p class="section-sub" data-i18n="about.teamGroup">Kelompok 3 · Proyek PKE-2 · Program Studi Teknik Elektro</p>
+              <p class="section-sub-muted" data-i18n="about.teamDept">Universitas Sebelas Maret (UNS)</p>
+            </div>
+            <div class="team-ruled-grid" data-reveal>
+              <article class="team-ruled-item">
+                <div class="team-item-head">
+                  <span class="mono-val team-idx">01</span>
+                  <svg class="lucide-icon lucide-icon-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8M12 18v2M7 12l3-3 3 2 4-4"/></svg>
+                </div>
+                <h3 data-i18n="about.teamRole1">Ananderra Adelaiz Muzhafar</h3>
+              </article>
+              <article class="team-ruled-item">
+                <div class="team-item-head">
+                  <span class="mono-val team-idx">02</span>
+                  <svg class="lucide-icon lucide-icon-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>
+                </div>
+                <h3 data-i18n="about.teamRole2">Alymuhammet Hemrayev Hemrayevich</h3>
+              </article>
+              <article class="team-ruled-item">
+                <div class="team-item-head">
+                  <span class="mono-val team-idx">03</span>
+                  <svg class="lucide-icon lucide-icon-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </div>
+                <h3 data-i18n="about.teamRole3">Sofian Arif Febriano</h3>
+              </article>
+            </div>
+          </div>
+        </section>
+      </section>
+
+    </main>
+
+    <!-- Global Academic & Safety Disclaimer Footer -->
+    <footer class="site-footer" aria-labelledby="footerDisclaimerLabel">
+      <div class="wrap footer-wrap">
+        <div class="footer-disclaimer">
+          <span id="footerDisclaimerLabel" class="footer-label tech-tag" data-i18n="disclaimer.label">Catatan Akademik &amp; Keselamatan</span>
+          <p data-i18n="disclaimer.text">
+            Prototipe ini dikembangkan untuk demonstrasi dan pengujian akademik. Sistem belum divalidasi untuk penggunaan klinis dan tidak dimaksudkan sebagai perangkat terapi medis.
+          </p>
+        </div>
+        <div class="footer-meta">
+          <span data-i18n="disclaimer.footerTag">Proyek Akademik PKE-2 · Teknik Elektro UNS · Kelompok 3</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+
+  <button type="button" class="back-to-top-btn" id="backToTopBtn" hidden aria-label="Kembali ke bagian atas halaman" data-i18n-aria="nav.backToTopAria">
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M8 12.5V3.5M8 3.5L3.8 7.7M8 3.5L12.2 7.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <span data-i18n="nav.backToTopLabel">Ke Atas</span>
+  </button>
+
+  <script src="https://unpkg.com/mqtt@5.16.1/dist/mqtt.min.js"></script>
+  <script src="js/mqtt-config.local.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
