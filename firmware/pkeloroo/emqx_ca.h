@@ -3,9 +3,7 @@
 
 #include <pgmspace.h>
 
-// Root CA untuk broker EMQX Cloud Serverless (y0a61260.ala.asia-southeast1.emqxsl.com:8883)
-// Issuer Root: DigiCert Global Root G2 (berlaku hingga 15 Januari 2038)
-// Terverifikasi dengan OpenSSL s_client terhadap port 8883 -> Verify return code: 0 (ok)
+
 static const char EMQX_ROOT_CA[] PROGMEM = R"EOF(
 -----BEGIN CERTIFICATE-----
 MIIDjjCCAnagAwIBAgIQAzrx5qcRqaC7KGSxHQn65TANBgkqhkiG9w0BAQsFADBh
@@ -31,4 +29,4 @@ lMrY=
 -----END CERTIFICATE-----
 )EOF";
 
-#endif // EMQX_CA_H
+#endif 
