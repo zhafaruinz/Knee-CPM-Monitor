@@ -129,7 +129,7 @@ Detail lengkap lihat [`docs/SYSTEM_ARCHITECTURE.md`](docs/SYSTEM_ARCHITECTURE.md
 ├── Deploy-Knee-CPM.bat       # Skrip bantu deploy manual Cloudflare Pages (Windows)
 ├── DESIGN.md                 # Spesifikasi token visual Clinical Lab Hybrid
 ├── CHANGELOG.md              # Riwayat perubahan proyek
-├── .gitignore                # Mengecualikan secrets, file lokal, dan folder AI internal
+├── .gitignore                # Mengecualikan kredensial lokal dan file sementara
 └── README.md                 # Halaman utama repository
 ```
 
