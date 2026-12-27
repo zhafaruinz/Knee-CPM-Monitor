@@ -14,9 +14,50 @@ Dokumentasi ini disusun berdasarkan definisi pin, alamat I²C, dan parameter per
 | **Push Button ON/OFF** | Toggle monitoring lokal & penghentian aman motor tanpa MQTT | Digital `INPUT_PULLUP` | `Implemented` · `Hardware Tested` |
 | **Push Button Calibrate** | Set referensi lurus `90°` ke NVS | Digital `INPUT_PULLUP` | `Implemented` · `Hardware Tested` |
 | **Driver Motor DRV8833** | Driver H-bridge dual-channel untuk Motor DC | PWM LEDC `20 kHz`, 8-bit (`IN1`, `IN2`, `SLEEP`) | `Implemented` · `Compile Verified` · `Hardware Tested` |
-| **Motor DC** | Aktuator gerak mekanisme CPM (menggantikan rencana awal SG90) | Terhubung ke output DRV8833 | `Implemented` · `Hardware Tested` |
+| **Motor DC Gearhead TT** | Aktuator gerak mekanisme *lead-screw* CPM (3–6 VDC, rasio 1:48, 200 RPM @ 6 V, torsi 0,15–0,60 N·m) | Terhubung ke output DRV8833 ([Datasheet PDF](Hardware/datasheet_motor_tt_adafruit_3777.pdf)) | `Implemented` · `Hardware Tested` |
+| **Baterai Li-ion Samsung `EB-BG530CBE`** | Catu daya khusus driver motor DRV8833 (3,7 V nominal / 4,2 V penuh, 2000 mAh) | Langsung ke pin `VCC` & `GND` DRV8833 (common GND dengan ESP32) | `Implemented` · `Hardware Tested` |
+| **Catu Daya USB Type-C 5 V** | Catu daya terpisah mikrokontroler ESP32 DevKit V1 | Port USB Type-C ESP32 (mencegah reset/brownout saat motor start) | `Implemented` · `Hardware Tested` |
 
-> **Catatan spesifikasi:** Tidak ada spesifikasi tegangan suplai motor, rasio gearbox, atau torsi yang dicantumkan di sini karena tidak didefinisikan dalam source code — lengkapi setelah karakterisasi fisik. Diagram wiring tahap pemantauan awal juga ditampilkan pada [`poster/Poster akademik ROGO.png`](../poster/Poster%20akademik%20ROGO.png).
+---
+
+## Skematik Rangkaian Lengkap & Pengukuran Dimensi Prototipe
+
+### Skematik Rangkaian (ESP32, AS5600, OLED, DRV8833, Motor DC & Catu Daya Terpisah)
+
+![Skematik Rangkaian Lengkap Knee-CPM Monitor](Documentation/skematik_rangkaian_cirkit.jpg)
+
+### Pengukuran Dimensi Fisik Prototipe (mm)
+
+![Pengukuran Dimensi Perakitan Fisik Prototipe](Documentation/pengukuran_dimensi_prototipe.jpg)
+
+- **Panjang lengan atas (paha):** `220 mm` · **Tinggi dudukan kiri:** `105 mm` · **Tinggi tengah pipa atas:** `150 mm`
+- **Tinggi sumbu engsel / sensor AS5600:** `130 mm`
+- **Jarak pangkal kiri ke awal rumah aktuator:** `270 mm` · **Panjang ruang langkah aktuator:** `150 mm` · **Panjang total rumah aktuator + motor:** `170 mm`
+- **Alas papan triplek:** `400 × 600 × 5 mm`
+
+### Desain CAD Komponen Cetak 3D & Konsep Pengembangan
+
+- **CAD Prototipe (Fusion 360 & STL):** [`docs/Design/`](Design/) — dimensi *hinge joint* ([`Dimension_ hinge joint.png`](Design/Dimension_%20hinge%20joint.png)) dan aktuator *lead-screw* ([`dimension_actuator.png`](Design/dimension_actuator.png)).
+- **Model CAD Konseptual Full-Scale (AI-Generated Conceptual CAD):** Visualisasi pengembangan jangka panjang ([gambar panel](Design/conceptual-full-scale/konsep_cad_ai_full_scale.png) · [file STL](Design/conceptual-full-scale/knee_rehabilitation_system.main_design.stl)) — bersifat ilustrasi ide pengembangan, bukan prototipe fisik.
+
+---
+
+## Bill of Materials (BOM)
+
+File spreadsheet asli tersedia di [`docs/Hardware/BOM.ods`](Hardware/BOM.ods).
+
+| No. | Komponen | Spesifikasi Singkat | Jumlah | Estimasi Biaya (Rp) |
+| :-: | :--- | :--- | :-: | --: |
+| 1 | ESP32 DevKit V1 | Dual-core 240 MHz, Wi-Fi, 30-pin | 1 | 65.000 |
+| 2 | Sensor Sudut AS5600 | Magnetik 12-bit + magnet diametral | 1 | 35.000 |
+| 3 | OLED SSD1306 0,96" | 128×64, antarmuka I²C (`0x3C`) | 1 | 28.000 |
+| 4 | Driver Motor DRV8833 | Dual H-bridge, PWM 20 kHz | 1 | 18.000 |
+| 5 | Motor DC Gearhead TT | 3–6 VDC, rasio 1:48, 200 RPM | 1 | 15.000 |
+| 6 | Baterai Li-ion Samsung | `EB-BG530CBE`, 3,7 V / 4,2 V, 2000 mAh | 1 | 25.000 |
+| 7 | Komponen Cetak 3D (PLA) | Engsel lutut + aktuator *lead-screw* | 1 set | 20.000 |
+| 8 | Pipa PVC & Papan Triplek | Rangka lengan + alas 400×600×5 mm | 1 set | 15.000 |
+| 9 | Perfboard, Tombol & Kabel | 2× *push button*, kabel *jumper*, header | 1 set | 8.500 |
+| | **Total Biaya Terdaftar** | | | **229.500** |
 
 ---
 

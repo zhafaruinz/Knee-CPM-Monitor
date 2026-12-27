@@ -1,11 +1,11 @@
-/* ==========================================================================
-   Knee-CPM Monitor — Clinical Engineering Instrumentation Logic
-   Supports:
-   1) Client-side multi-view navigation (#/home, #/how-it-works, #/monitoring, #/about)
-   2) Persistent bilingual UI (ID default / EN) without resetting active sessions
-   3) SIMULATION MODE: local kinematics generator (non-physical)
-   4) MQTT MODE: SUBSCRIBE via MQTT.js WSS + POST /api/command + ACK verification
-   ========================================================================== */
+/*
+ * Knee-CPM Monitor — Clinical Engineering Instrumentation Logic
+ * Supports:
+ * 1) Client-side multi-view navigation (#/home, #/how-it-works, #/monitoring, #/about)
+ * 2) Persistent bilingual UI (ID default / EN) without resetting active sessions
+ * 3) SIMULATION MODE: local kinematics generator (non-physical)
+ * 4) MQTT MODE: SUBSCRIBE via MQTT.js WSS + POST /api/command + ACK verification
+ */
 
 (function () {
   "use strict";
@@ -678,9 +678,7 @@
     node.classList.add("is-updated");
   }
 
-  /* ------------------------------------------------------------------------
-     Translation & Routing Helpers
-     ------------------------------------------------------------------------ */
+  /* Translation & Routing Helpers */
   function resolveTemplateParams(params) {
     if (!params || typeof params !== "object") return params;
     const keyMap = [
@@ -1114,9 +1112,7 @@
     syncNavIndicator(instant);
   }
 
-  /* ------------------------------------------------------------------------
-     Visual Polish Helpers: Nav Slider, Scroll Chrome, Spotlight, Reveals, Stages, Toasts
-     ------------------------------------------------------------------------ */
+  /* Visual Polish Helpers: Nav Slider, Scroll Chrome, Spotlight, Reveals, Stages, Toasts */
   function syncNavIndicator(instant) {
     if (!el.primaryNav || !el.navActiveIndicator) return;
     const activeLink = el.primaryNav.querySelector(".nav-link.is-active");
@@ -1556,9 +1552,7 @@
     scheduleAutoDismiss();
   }
 
-  /* ------------------------------------------------------------------------
-     Format & Configuration Utilities
-     ------------------------------------------------------------------------ */
+  /* Format & Configuration Utilities */
   function formatDuration(ms) {
     const totalSeconds = Math.max(0, Math.floor(ms / 1000));
     const hours = Math.floor(totalSeconds / 3600);
@@ -1621,9 +1615,7 @@
     return `${cfg.protocol}://${cfg.host}:${cfg.port}${normalizedPath}`;
   }
 
-  /* ------------------------------------------------------------------------
-     Bilingual Activity Ledger
-     ------------------------------------------------------------------------ */
+  /* Bilingual Activity Ledger */
   const TAG_KEYS = {
     info: "monitoring.tagInfo",
     start: "monitoring.tagStart",
@@ -1767,9 +1759,7 @@
     );
   }
 
-  /* ------------------------------------------------------------------------
-     Second-Order Spring Kinematics & Real Velocity Readout
-     ------------------------------------------------------------------------ */
+  /* Second-Order Spring Kinematics & Real Velocity Readout */
   function resetTelemetryVelocity() {
     telemetryVel.degPerSec = null;
     telemetryVel.prevAngle = null;
@@ -1913,10 +1903,6 @@
     if (typeof raw !== "string") return null;
     const upper = raw.trim().toUpperCase();
     return VALID_MOTOR_STATES.has(upper) ? upper : null;
-  }
-
-  function isMovingMotorState(motorStateStr) {
-    return motorStateStr === "MOVING_FORWARD" || motorStateStr === "MOVING_REVERSE";
   }
 
   function hwToClinical(hwAngle) {
@@ -2410,9 +2396,7 @@
     el.romThumb.style.left = `${fillPct}%`;
   }
 
-  /* ------------------------------------------------------------------------
-     UI Rendering (SIMULATION MODE vs MQTT MODE + Home Live Snapshot)
-     ------------------------------------------------------------------------ */
+  /* UI Rendering (SIMULATION MODE vs MQTT MODE + Home Live Snapshot) */
   function getSimMotionDirection() {
     if (!state.isRunning) {
       if (state.simPhase === "paused") return "paused";
@@ -4458,9 +4442,7 @@
     el.chartInspectText.textContent = tr("monitoring.chartInspectHint");
   }
 
-  /* ------------------------------------------------------------------------
-     Real-Time Angle Waveform Chart (HiDPI Canvas)
-     ------------------------------------------------------------------------ */
+  /* Real-Time Angle Waveform Chart (HiDPI Canvas) */
   function getActiveSamples() {
     if (state.mode === "mqtt" && state.importedHistory) {
       return state.importedHistory.rows;
@@ -5028,9 +5010,7 @@
     hideChartTooltipElement();
   }
 
-  /* ------------------------------------------------------------------------
-     SIMULATION MODE Loop (Non-Physical Local Kinematics Generator + Dwell + Timer)
-     ------------------------------------------------------------------------ */
+  /* SIMULATION MODE Loop (Non-Physical Local Kinematics Generator + Dwell + Timer) */
   function finishSimulationSession(terminalStatus) {
     stopSimulationLoopOnly();
     state.simPhase = terminalStatus === "COMPLETED" ? "completed" : "stopped";
@@ -5400,9 +5380,7 @@
     }
   }
 
-  /* ------------------------------------------------------------------------
-     MQTT MODE Integration (WSS SUBSCRIBE + /api/command + ACK Verification)
-     ------------------------------------------------------------------------ */
+  /* MQTT MODE Integration (WSS SUBSCRIBE + /api/command + ACK Verification) */
   function logInvalidPayload(topic, reasonKey) {
     const now = Date.now();
     if (now - state.lastInvalidLogAt < 2500) return;
@@ -6491,9 +6469,7 @@
     });
   }
 
-  /* ------------------------------------------------------------------------
-     Movement Configuration (0°–90° + Target Cycle) Validation
-     ------------------------------------------------------------------------ */
+  /* Movement Configuration (0°–90° + Target Cycle) Validation */
   function setInvalidFieldHighlight(minBad, maxBad, cycBad) {
     if (el.minAngleInput) el.minAngleInput.classList.toggle("is-invalid", Boolean(minBad));
     if (el.maxAngleInput) el.maxAngleInput.classList.toggle("is-invalid", Boolean(maxBad));
@@ -6629,9 +6605,7 @@
     return true;
   }
 
-  /* ------------------------------------------------------------------------
-     Local ESP32 HTTP AP Client (pkeloroo(1).ino: /data, /toggle, /calibrate)
-     ------------------------------------------------------------------------ */
+  /* Local ESP32 HTTP AP Client (pkeloroo(1).ino: /data, /toggle, /calibrate) */
   function normalizeHttpUrl(raw) {
     const trimmed = String(raw || "").trim();
     if (!trimmed) return "";
@@ -7320,9 +7294,7 @@
     }
   }
 
-  /* ------------------------------------------------------------------------
-     Hardware Mode CSV Export & Read-Only Historical Import
-     ------------------------------------------------------------------------ */
+  /* Hardware Mode CSV Export & Read-Only Historical Import */
   function escapeCsvCell(val) {
     let text = String(val === null || val === undefined ? "" : val);
     if (/^[=+\-@\t\r]/.test(text)) {
@@ -7610,9 +7582,7 @@
     drawChart();
   }
 
-  /* ------------------------------------------------------------------------
-     Mode Switching (SIMULATION MODE <-> HARDWARE MODE)
-     ------------------------------------------------------------------------ */
+  /* Mode Switching (SIMULATION MODE <-> HARDWARE MODE) */
   function resetMqttViewState() {
     clearMqttCommandTimer();
     state.mqttConnState = "offline";
@@ -7662,24 +7632,6 @@
     state.mqttCmd.attemptSeq += 1;
   }
 
-  function resetSimulationStateQuiet() {
-    stopSimulationLoopOnly();
-    state.hasStartedOnce = false;
-    state.simPhase = "idle";
-    state.simStrokeElapsedMs = 0;
-    state.simDwellElapsedMs = 0;
-    state.simSessionRecorded = false;
-    state.cycleProgress = 0;
-    state.currentAngle = 0;
-    state.cycles = 0;
-    state.activeElapsedMs = 0;
-    state.simLastUpdatedAt = null;
-    state.sampleAccumulatorMs = 0;
-    state.samples = [];
-    state.hoverSampleIndex = null;
-    state.selectedSampleIndex = null;
-  }
-
   function switchMode(nextMode) {
     if (nextMode !== "simulation" && nextMode !== "mqtt") return;
     if (state.mode === nextMode) return;
@@ -7718,9 +7670,7 @@
     }
   }
 
-  /* ------------------------------------------------------------------------
-     Initialization
-     ------------------------------------------------------------------------ */
+  /* Initialization */
   function init() {
     // Sync audience button UI states on boot
     document.body.setAttribute("data-audience", state.audience);

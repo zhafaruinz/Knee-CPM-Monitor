@@ -1,10 +1,10 @@
-/* ==========================================================================
-   Knee-CPM Monitor — Centralized Bilingual & Dual-Audience Dictionary
-   Supports:
-   - Languages: "id" (default Bahasa Indonesia) | "en" (English)
-   - Audience Modes: "public" (default Mode Umum) | "technical" (Mode Teknis)
-   Single source of truth for static DOM and dynamic instrumentation strings.
-   ========================================================================== */
+/*
+ * Knee-CPM Monitor — Centralized Bilingual & Dual-Audience Dictionary
+ * Supports:
+ * - Languages: "id" (default Bahasa Indonesia) | "en" (English)
+ * - Audience Modes: "public" (default Mode Umum) | "technical" (Mode Teknis)
+ * Single source of truth for static DOM and dynamic instrumentation strings.
+ */
 
 (function () {
   "use strict";

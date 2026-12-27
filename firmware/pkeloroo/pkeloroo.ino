@@ -2146,9 +2146,7 @@ async function updateDashboard() {
 
 }
 
-// =================================
 // MONITORING CONTROL
-// =================================
 
 async function toggleMonitoring() {
 

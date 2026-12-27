@@ -1,9 +1,9 @@
-/* ==========================================================================
-   KNEE-CPM MONITOR — CLINICAL LAB HYBRID STYLESHEET
-   Palette: cool-white-slate editorial + Dark Instrument Workbench
-   Typography: IBM Plex Sans + IBM Plex Mono (display weight 500)
-   Radii: sharp (4px / 6px / 8px)
-   ========================================================================== */
+/*
+ * KNEE-CPM MONITOR — CLINICAL LAB HYBRID STYLESHEET
+ * Palette: cool-white-slate editorial + Dark Instrument Workbench
+ * Typography: IBM Plex Sans + IBM Plex Mono (display weight 500)
+ * Radii: sharp (4px / 6px / 8px)
+ */
 
 @font-face {
   font-family: "IBM Plex Sans Fallback";
@@ -102,9 +102,7 @@
   --t-med: 240ms;
 }
 
-/* ==========================================================================
-   Base Reset & Ground Switching
-   ========================================================================== */
+/* Base Reset & Ground Switching */
 
 *,
 *::before,
@@ -467,9 +465,7 @@ body[data-route="monitoring"] :focus-visible {
   top: 12px;
 }
 
-/* ==========================================================================
-   Hero Entrance & Route Transitions
-   ========================================================================== */
+/* Hero Entrance & Route Transitions */
 
 @keyframes heroEnterRise {
   from {
@@ -519,9 +515,7 @@ html.m-enter.m-enter-done [data-enter] .snapshot-panel {
   animation: heroEnterRise 460ms var(--ease-out) 60ms both;
 }
 
-/* ==========================================================================
-   Instrument Frame & Sticky Navigation Header
-   ========================================================================== */
+/* Instrument Frame & Sticky Navigation Header */
 
 .instrument-frame {
   min-height: 100dvh;
@@ -961,9 +955,7 @@ body[data-route="monitoring"] .mode-tab.is-active,
   background: var(--inv-muted);
 }
 
-/* ==========================================================================
-   Shared Editorial Typography, Buttons & Hairline Helpers
-   ========================================================================== */
+/* Shared Editorial Typography, Buttons & Hairline Helpers */
 
 .page-band {
   padding-block: var(--band-py);
@@ -1169,9 +1161,7 @@ h3 {
   }
 }
 
-/* ==========================================================================
-   HOME (#/home)
-   ========================================================================== */
+/* HOME (#/home) */
 
 .hero-band {
   padding-top: clamp(44px, 6vw, 88px);
@@ -1469,9 +1459,7 @@ body[data-route="monitoring"] .lucide-icon-accent {
   font-size: var(--t-body);
 }
 
-/* ==========================================================================
-   CARA KERJA (#/how-it-works)
-   ========================================================================== */
+/* CARA KERJA (#/how-it-works) */
 
 .page-head-band {
   padding-top: clamp(40px, 5vw, 72px);
@@ -2068,9 +2056,7 @@ html.is-tab-hidden .signal-pulse-dot {
   gap: 12px;
 }
 
-/* ==========================================================================
-   PEMANTAUAN (#/monitoring) — DARK INSTRUMENT WORKBENCH
-   ========================================================================== */
+/* PEMANTAUAN (#/monitoring) — DARK INSTRUMENT WORKBENCH */
 
 .page-view-monitoring {
   padding-top: clamp(14px, 2vw, 24px);
@@ -3600,9 +3586,7 @@ body[data-audience="public"] .angle-meta-strip {
   border-color: var(--fault-dark) !important;
 }
 
-/* ==========================================================================
-   Zone 2: Waveform Chart & Telemetry Counters
-   ========================================================================== */
+/* Zone 2: Waveform Chart & Telemetry Counters */
 
 .waveform-legend {
   display: flex;
@@ -4052,9 +4036,7 @@ body[data-audience="public"] .register-row-wide {
   flex-wrap: wrap;
 }
 
-/* ==========================================================================
-   TENTANG PROYEK (#/about)
-   ========================================================================== */
+/* TENTANG PROYEK (#/about) */
 
 .about-intro-dossier {
   display: grid;
@@ -4419,9 +4401,7 @@ body[data-audience="public"] .register-row-wide {
   color: var(--p-secondary);
 }
 
-/* ==========================================================================
-   Footer
-   ========================================================================== */
+/* Footer */
 
 .site-footer {
   padding-top: 28px;
@@ -4480,9 +4460,7 @@ body[data-route="monitoring"] .footer-disclaimer {
   color: var(--inv-muted);
 }
 
-/* ==========================================================================
-   Responsive Breakpoints (Desktop <= 1120px, Tablet <= 900px, Mobile <= 640px)
-   ========================================================================== */
+/* Responsive Breakpoints (Desktop <= 1120px, Tablet <= 900px, Mobile <= 640px) */
 
 @media (max-width: 1120px) {
   .header-wrap {
@@ -5218,9 +5196,7 @@ body[data-route="monitoring"] .back-to-top-btn {
   }
 }
 
-/* ==========================================================================
-   OVERDRIVE — Browser Surface Polish, View Transitions, Scroll Choreography
-   ========================================================================== */
+/* OVERDRIVE — Browser Surface Polish, View Transitions, Scroll Choreography */
 
 ::selection {
   background: rgba(13, 116, 128, 0.22);

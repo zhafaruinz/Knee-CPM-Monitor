@@ -35,7 +35,22 @@ Antarmuka **Web HMI** menyediakan mode **Simulasi Lokal**, **Mode Perangkat via 
 
 ---
 
-## Poster Akademik & Aset Visual
+## Dokumentasi Prototipe & Poster Akademik
+
+### Foto Realisasi Prototipe
+
+| Prototipe Keseluruhan | Engsel Lutut & Sensor AS5600 |
+| :---: | :---: |
+| ![Prototipe Keseluruhan](docs/Documentation/Foto%20alat%20keseluruhan.jpeg) | ![Engsel Lutut & AS5600](docs/Documentation/foto%20mekanik_%20hinge%20joint.jpeg) |
+| **Aktuator Lead-Screw & Motor TT** | **Rangkaian Perfboard & Baterai** |
+| ![Aktuator Lead-Screw](docs/Documentation/foto%20mekanik_aktuator.jpeg) | ![Rangkaian Elektronik](docs/Documentation/foto%20rangkaian.jpeg) |
+
+- **Skematik lengkap & pengukuran dimensi (mm):** [`docs/HARDWARE.md`](docs/HARDWARE.md)
+- **File CAD Fusion 360, STL prototipe & konsep pengembangan full-scale:** [`docs/Design/`](docs/Design/)
+- **Data pengujian CSV (3 skenario) & grafik hasil uji:** [`docs/testing-data/`](docs/testing-data/) · Ringkasan di [`docs/TESTING.md`](docs/TESTING.md)
+- **Laporan Final Proyek (DOCX):** [`docs/Kelompok 3 - Laporan Final PKE 2.docx`](docs/Kelompok%203%20-%20Laporan%20Final%20PKE%202.docx)
+
+### Poster Akademik (ROGO)
 
 Poster akademik proyek (**ROGO — Rekam Observasi Gerak Online**) tersedia dalam format [PDF](poster/Poster%20akademik%20ROGO.pdf) dan PNG:
 
@@ -165,14 +180,15 @@ Panduan lengkap instalasi, konfigurasi EMQX Cloud, Cloudflare Access, dan keaman
 
 ## Indeks Dokumentasi
 
+- [`docs/Kelompok 3 - Laporan Final PKE 2.docx`](docs/Kelompok%203%20-%20Laporan%20Final%20PKE%202.docx) — Laporan Final PKE-2 Kelompok 3 (format MEV)
 - [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) — Latar belakang, tujuan, ruang lingkup, dan batasan proyek
 - [`docs/SYSTEM_ARCHITECTURE.md`](docs/SYSTEM_ARCHITECTURE.md) — Arsitektur sistem, jalur komunikasi, dan pemisahan core FreeRTOS
-- [`docs/HARDWARE.md`](docs/HARDWARE.md) — Daftar komponen, pin mapping, dan diagram wiring
+- [`docs/HARDWARE.md`](docs/HARDWARE.md) — Daftar komponen, pin mapping, skematik lengkap, dimensi fisik, spesifikasi motor/baterai, dan BOM (`Rp 229.500`)
 - [`docs/FIRMWARE.md`](docs/FIRMWARE.md) — Arsitektur firmware ESP32, AS5600, NVS, DRV8833, dan mekanisme keselamatan
 - [`docs/WEB_HMI.md`](docs/WEB_HMI.md) — Halaman Web HMI, mode operasi, goniometer, riwayat sesi, dan CSV
 - [`docs/COMMUNICATION_PROTOCOL.md`](docs/COMMUNICATION_PROTOCOL.md) — Topik MQTT, skema JSON, ACK, HTTP lokal, dan Cloudflare API
 - [`docs/INSTALLATION.md`](docs/INSTALLATION.md) — Panduan persiapan environment, konfigurasi, dan cara menjalankan
-- [`docs/TESTING.md`](docs/TESTING.md) — Skenario pengujian, hasil compile, mock test, dan kebutuhan uji fisik
+- [`docs/TESTING.md`](docs/TESTING.md) — Hasil uji hardware berbasis CSV (`docs/testing-data/`), hasil compile, dan mock QA
 - [`docs/DEVELOPMENT_STATUS.md`](docs/DEVELOPMENT_STATUS.md) — Ringkasan status penyelesaian proyek dan batas akademik/klinis
 - [`docs/TEAM.md`](docs/TEAM.md) — Informasi anggota kelompok dan template kontribusi
 - [`CHANGELOG.md`](CHANGELOG.md) — Catatan perubahan penting proyek
