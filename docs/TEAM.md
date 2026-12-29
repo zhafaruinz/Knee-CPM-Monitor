@@ -17,10 +17,8 @@
 
 ## Kontribusi Anggota
 
-> *Bagian ini sengaja dikosongkan agar dapat dilengkapi oleh anggota kelompok sesuai pembagian kerja sebenarnya.*
-
 | Nama | NIM | Ringkasan Kontribusi |
 | :--- | :--- | :--- |
-| Alymuhammet Hemrayev Hemrayevich | I0724006 | *(lengkapi kontribusi di sini)* |
-| Ananderra Adelaiz Muzhafar | I0724007 | *(lengkapi kontribusi di sini)* |
-| Sofian Arif Febriano | I0724070 | *(lengkapi kontribusi di sini)* |
+| Alymuhammet Hemrayev Hemrayevich | I0724006 | Perancangan CAD 3D, perakitan mekanik dan rangkaian elektronik, pengukuran dimensi prototipe, penyusunan model CAD konseptual *full-scale*, serta pengujian fisik alat. |
+| Ananderra Adelaiz Muzhafar | I0724007 | Pengembangan firmware terpadu ESP32 (AS5600, NVS, DRV8833, MQTT TLS), pembangunan Web HMI dan integrasi Cloudflare API, pengambilan data CSV, serta penyusunan laporan akhir. |
+| Sofian Arif Febriano | I0724070 | Perancangan skematik/sistem, dukungan pengujian perangkat keras dan dokumentasi, serta penyusunan laporan dan materi presentasi. |
